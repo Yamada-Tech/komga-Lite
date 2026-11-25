@@ -29,8 +29,8 @@
             {{ unreadCount }}
           </span>
 
-          <!-- ended (completed series) corner triangle, top left -->
-          <div v-if="isEnded"
+          <!-- ended (completed series) corner triangle, top left (home screen only) -->
+          <div v-if="showEndedCorner && isEnded"
                class="ended-corner"
                :class="$vuetify.rtl ? 'ended-corner-rtl' : undefined"
                :title="$t('enums.series_status.ENDED')"
@@ -248,6 +248,11 @@ export default Vue.extend({
       type: Boolean,
       default: false,
     },
+    // show the ended-series corner triangle (enabled only on the home screen)
+    showEndedCorner: {
+      type: Boolean,
+      default: false,
+    },
   },
   data: () => {
     return {
@@ -452,38 +457,32 @@ export default Vue.extend({
   position: absolute;
   top: 0;
   left: 0;
-  height: 0;
-  width: 0;
-  border-top: 44px solid rgba(46, 125, 50, 0.85);
-  border-right: 44px solid transparent;
+  width: 64px;
+  height: 64px;
+  background: linear-gradient(to bottom right, rgba(46, 125, 50, 0.8) 0, rgba(46, 125, 50, 0.8) calc(50% - 0.5px), transparent 50%);
   z-index: 2;
 }
 
 .ended-corner-rtl {
   left: auto;
   right: 0;
-  border-top: 44px solid rgba(46, 125, 50, 0.85);
-  border-right: 0;
-  border-left: 44px solid transparent;
+  background: linear-gradient(to bottom left, rgba(46, 125, 50, 0.8) 0, rgba(46, 125, 50, 0.8) calc(50% - 0.5px), transparent 50%);
 }
 
 .ended-corner-label {
   position: absolute;
-  top: 30px;
-  left: 7px;
+  top: 9px;
+  left: 8px;
   color: white;
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   letter-spacing: 0.5px;
-  transform: rotate(-45deg);
-  transform-origin: left top;
 }
 
 .ended-corner-rtl .ended-corner-label {
   left: auto;
-  right: 7px;
-  transform: rotate(45deg);
-  transform-origin: right top;
+  right: 8px;
 }
 </style>

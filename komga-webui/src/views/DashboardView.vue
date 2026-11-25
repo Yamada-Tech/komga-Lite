@@ -74,6 +74,7 @@
                           :selected.sync="selectedBooks"
                           :selectable="selectedSeries.length === 0"
                           :fixed-item-width="fixedCardWidth"
+                          show-ended-corner
             />
             <item-browser v-if="section.type === SectionType.SERIES"
                           :items="section.loader.items"
@@ -83,6 +84,7 @@
                           :selected.sync="selectedSeries"
                           :selectable="selectedBooks.length === 0"
                           :fixed-item-width="fixedCardWidth"
+                          show-ended-corner
             />
           </template>
         </horizontal-scroller>

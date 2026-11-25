@@ -39,6 +39,7 @@
                   :onSelected="(draggable || deletable) ? undefined : selectable ? (item, event) => handleSelectClick(toggle, item, event): undefined"
                   :action-menu="(draggable || deletable) ? false : actionMenu"
                   :disable-fab="draggable || deletable"
+                  :show-ended-corner="showEndedCorner"
                 ></item-card>
 
                 <v-slide-y-reverse-transition>
@@ -143,6 +144,11 @@ export default Vue.extend({
     actionMenu: {
       type: Boolean,
       default: true,
+    },
+    // forward to ItemCard: show the ended-series corner triangle (home screen only)
+    showEndedCorner: {
+      type: Boolean,
+      default: false,
     },
   },
   data: () => {
