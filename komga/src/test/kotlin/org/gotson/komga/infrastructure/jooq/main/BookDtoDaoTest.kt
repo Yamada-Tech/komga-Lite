@@ -16,6 +16,7 @@ import org.gotson.komga.domain.model.ReadStatus
 import org.gotson.komga.domain.model.SearchCondition
 import org.gotson.komga.domain.model.SearchContext
 import org.gotson.komga.domain.model.SearchOperator
+import org.gotson.komga.domain.model.SeriesMetadata
 import org.gotson.komga.domain.model.makeBook
 import org.gotson.komga.domain.model.makeLibrary
 import org.gotson.komga.domain.model.makeSeries
@@ -25,6 +26,7 @@ import org.gotson.komga.domain.persistence.KomgaUserRepository
 import org.gotson.komga.domain.persistence.LibraryRepository
 import org.gotson.komga.domain.persistence.MediaRepository
 import org.gotson.komga.domain.persistence.ReadProgressRepository
+import org.gotson.komga.domain.persistence.SeriesMetadataRepository
 import org.gotson.komga.domain.service.BookLifecycle
 import org.gotson.komga.domain.service.KomgaUserLifecycle
 import org.gotson.komga.domain.service.LibraryLifecycle
@@ -57,6 +59,7 @@ class BookDtoDaoTest(
   @Autowired private val libraryRepository: LibraryRepository,
   @Autowired private val libraryLifecycle: LibraryLifecycle,
   @Autowired private val readProgressRepository: ReadProgressRepository,
+  @Autowired private val seriesMetadataRepository: SeriesMetadataRepository,
   @Autowired private val userRepository: KomgaUserRepository,
   @Autowired private val userLifecycle: KomgaUserLifecycle,
   @Autowired private val searchIndexLifecycle: SearchIndexLifecycle,
@@ -413,6 +416,27 @@ class BookDtoDaoTest(
       assertThat(found).hasSize(3)
       assertThat(found.map { it.name }).containsExactlyInAnyOrder("3", "1", "2")
     }
+
+    @Test
+    fun `given books when searching then seriesStatus is the series metadata status`() {
+      // given
+      setupBooks()
+      seriesMetadataRepository.findById(series.id).let {
+        seriesMetadataRepository.update(it.copy(status = SeriesMetadata.Status.ENDED))
+      }
+
+      // when
+      val found =
+        bookDtoDao.findAll(
+          BookSearch(),
+          SearchContext(user),
+          PageRequest.of(0, 20),
+        )
+
+      // then
+      assertThat(found).hasSize(3)
+      assertThat(found.map { it.seriesStatus }.toSet()).containsExactly("ENDED")
+    }
   }
 
   @Nested
@@ -480,6 +504,35 @@ class BookDtoDaoTest(
       // then
       assertThat(found).hasSize(1)
       assertThat(found.first().name).isEqualTo("2")
+    }
+
+    @Test
+    fun `given series with some unread books when searching for on deck then seriesStatus is returned`() {
+      // given
+      seriesLifecycle.addBooks(
+        series,
+        (1..3).map {
+          makeBook("$it", seriesId = series.id, libraryId = library.id).copy(number = it)
+        },
+      )
+
+      val books = bookRepository.findAll().sortedBy { it.name }
+      books.first().let { readProgressRepository.save(ReadProgress(it.id, user.id, 5, true)) }
+      seriesMetadataRepository.findById(series.id).let {
+        seriesMetadataRepository.update(it.copy(status = SeriesMetadata.Status.ENDED))
+      }
+
+      // when
+      val found =
+        bookDtoDao.findAllOnDeck(
+          user.id,
+          null,
+          PageRequest.of(0, 20),
+        )
+
+      // then
+      assertThat(found).hasSize(1)
+      assertThat(found.first().seriesStatus).isEqualTo("ENDED")
     }
   }
 

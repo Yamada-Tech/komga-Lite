@@ -5,6 +5,7 @@ export interface BookDto {
   id: string,
   seriesId: string,
   seriesTitle: string,
+  seriesStatus: string,
   libraryId: string,
   name: string,
   url: string,

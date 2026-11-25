@@ -29,6 +29,15 @@
             {{ unreadCount }}
           </span>
 
+          <!-- ended (completed series) corner triangle, top left -->
+          <div v-if="isEnded"
+               class="ended-corner"
+               :class="$vuetify.rtl ? 'ended-corner-rtl' : undefined"
+               :title="$t('enums.series_status.ENDED')"
+          >
+            <span class="ended-corner-label">{{ $t('enums.series_status.ENDED') }}</span>
+          </div>
+
           <!-- Thumbnail overlay -->
           <v-fade-transition>
             <v-overlay
@@ -152,6 +161,7 @@ import CollectionActionsMenu from '@/components/menus/CollectionActionsMenu.vue'
 import SeriesActionsMenu from '@/components/menus/SeriesActionsMenu.vue'
 import {getReadProgress, getReadProgressPercentage} from '@/functions/book-progress'
 import {ReadStatus} from '@/types/enum-books'
+import {SeriesStatus} from '@/types/enum-series'
 import {createItem, Item, ItemContext, ItemTitle, ItemTypes} from '@/types/items'
 import Vue from 'vue'
 import {RawLocation} from 'vue-router'
@@ -338,6 +348,11 @@ export default Vue.extend({
       }
       return false
     },
+    isEnded(): boolean {
+      if (this.computedItem.type() === ItemTypes.SERIES) return (this.item as SeriesDto).metadata.status === SeriesStatus.ENDED
+      if (this.computedItem.type() === ItemTypes.BOOK) return (this.item as BookDto).seriesStatus === SeriesStatus.ENDED
+      return false
+    },
     showFab(): boolean {
       return !this.disableFab && this.bookReady && !this.selected && !this.preselect && this.canReadPages
     },
@@ -430,5 +445,45 @@ export default Vue.extend({
   position: absolute;
   right: 0;
   z-index: 2;
+}
+
+/* top-left corner triangle marking ended (completed) series */
+.ended-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  width: 0;
+  border-top: 44px solid rgba(46, 125, 50, 0.85);
+  border-right: 44px solid transparent;
+  z-index: 2;
+}
+
+.ended-corner-rtl {
+  left: auto;
+  right: 0;
+  border-top: 44px solid rgba(46, 125, 50, 0.85);
+  border-right: 0;
+  border-left: 44px solid transparent;
+}
+
+.ended-corner-label {
+  position: absolute;
+  top: 30px;
+  left: 7px;
+  color: white;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  transform: rotate(-45deg);
+  transform-origin: left top;
+}
+
+.ended-corner-rtl .ended-corner-label {
+  left: auto;
+  right: 7px;
+  transform: rotate(45deg);
+  transform-origin: right top;
 }
 </style>

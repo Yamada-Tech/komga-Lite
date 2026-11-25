@@ -72,7 +72,7 @@ class BookDtoDao(
   private val bl = Tables.BOOK_METADATA_LINK
   private val ne = Tables.BOOK_METADATA_NOTABLE_ENTITIES
 
-  private val onDeckFields = b.fields() + m.fields() + d.fields() + r.fields() + sd.TITLE
+  private val onDeckFields = b.fields() + m.fields() + d.fields() + r.fields() + sd.TITLE + sd.STATUS
 
   private val sorts =
     mapOf(
@@ -401,6 +401,7 @@ class BookDtoDao(
         *d.fields(),
         *r.fields(),
         sd.TITLE,
+        sd.STATUS,
       )
 
     return this
@@ -477,8 +478,9 @@ class BookDtoDao(
         val dr = rec.into(d)
         val rr = rec.into(r)
         val seriesTitle = rec.into(sd.TITLE).component1()
+        val seriesStatus = rec.into(sd.STATUS).component1() ?: "ONGOING"
 
-        br.toDto(mr.toDto(), dr.toDto(authors[br.id].orEmpty(), tags[br.id].orEmpty().toSet(), links[br.id].orEmpty(), notableEntities[br.id].orEmpty()), if (rr.userId != null) rr.toDto() else null, seriesTitle)
+        br.toDto(mr.toDto(), dr.toDto(authors[br.id].orEmpty(), tags[br.id].orEmpty().toSet(), links[br.id].orEmpty(), notableEntities[br.id].orEmpty()), if (rr.userId != null) rr.toDto() else null, seriesTitle, seriesStatus)
       }
   }
 
@@ -487,10 +489,12 @@ class BookDtoDao(
     metadata: BookMetadataDto,
     readProgress: ReadProgressDto?,
     seriesTitle: String,
+    seriesStatus: String,
   ) = BookDto(
     id = id,
     seriesId = seriesId,
     seriesTitle = seriesTitle,
+    seriesStatus = seriesStatus,
     libraryId = libraryId,
     name = name,
     url = URL(url).toFilePath(),
