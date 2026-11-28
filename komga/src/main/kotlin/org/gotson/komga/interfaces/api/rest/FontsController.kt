@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.server.ResponseStatusException
+import java.util.concurrent.TimeUnit
 import kotlin.io.path.Path
 import kotlin.io.path.extension
 import kotlin.io.path.isDirectory
@@ -88,7 +89,14 @@ class FontsController(
 
   @GetMapping("families")
   @Operation(summary = "List font families", description = "List all available font families.")
-  fun getFonts(): Set<String> = fonts.keys
+  fun getFonts(): ResponseEntity<Set<String>> =
+    ResponseEntity
+      .ok()
+      .cacheControl(
+        org.springframework.http.CacheControl
+          .maxAge(365, TimeUnit.DAYS)
+          .cachePublic(),
+      ).body(fonts.keys)
 
   @GetMapping("resource/{fontFamily}/{fontFile}")
   @Operation(summary = "Download font file")
@@ -102,7 +110,11 @@ class FontsController(
       val mediaType = "font/${FilenameUtils.getExtension(resource.uri.toString()).lowercase()}"
       return ResponseEntity
         .ok()
-        .headers {
+        .cacheControl(
+          org.springframework.http.CacheControl
+            .maxAge(365, TimeUnit.DAYS)
+            .cachePublic(),
+        ).headers {
           it.contentDisposition =
             ContentDisposition
               .attachment()
@@ -129,7 +141,11 @@ class FontsController(
 
       return ResponseEntity
         .ok()
-        .headers {
+        .cacheControl(
+          org.springframework.http.CacheControl
+            .maxAge(365, TimeUnit.DAYS)
+            .cachePublic(),
+        ).headers {
           it.contentDisposition =
             ContentDisposition
               .attachment()

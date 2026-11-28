@@ -331,10 +331,14 @@ export default Vue.extend({
     if (this.isAdmin) {
       this.$actuator.getInfo()
         .then(x => this.$store.commit('setActuatorInfo', x))
-      this.$komgaAnnouncements.getAnnouncements()
-        .then(x => this.$store.commit('setAnnouncements', x))
-      this.$komgaReleases.getReleases()
-        .then(x => this.$store.commit('setReleases', x))
+      if (!this.$store.state.announcements || Object.keys(this.$store.state.announcements).length === 0) {
+        this.$komgaAnnouncements.getAnnouncements()
+          .then(x => this.$store.commit('setAnnouncements', x))
+      }
+      if (!this.$store.state.releases || this.$store.state.releases.length === 0) {
+        this.$komgaReleases.getReleases()
+          .then(x => this.$store.commit('setReleases', x))
+      }
     }
     this.checkRoute(this.$route)
   },

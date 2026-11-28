@@ -53,7 +53,7 @@ class SseController(
     return emitter
   }
 
-  @Scheduled(fixedRate = 15_000)
+  @Scheduled(fixedRate = 30_000)
   fun heartbeat() {
     if (emitters.isNotEmpty())
       synchronized(emitters) {
