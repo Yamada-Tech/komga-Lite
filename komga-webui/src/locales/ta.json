@@ -999,6 +999,8 @@
     "label_kepubify_path": "கெபுபிஃபை பாதை",
     "label_kobo_port": "கோபோ வெளிப்புற துறைமுகத்தை ஒத்திசைக்கவும்",
     "label_kobo_proxy": "கோபோ கடைக்கு பதிலாள் கோபோ ஒத்திசைவு கோரிக்கைகள்",
+    "label_webdav_enabled": "வாசிப்பு-மட்டுமே WebDAV முனை (/webdav) இயக்கு",
+    "hint_webdav_enabled": "மறுதொடக்கம் தேவையில்லை, உடனடியாகப் பொருந்தும்.",
     "label_rememberme_duration": "என்னை நினைவில் கொள்ளுங்கள் காலம் (நாட்களில்)",
     "label_server_context_path": "அடிப்படை முகவரி",
     "label_server_port": "சேவையக துறைமுகம்",

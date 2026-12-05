@@ -1,44 +1,27 @@
 package org.gotson.komga.domain.model
 
-import org.gotson.komga.language.lowerNotBlank
 import java.io.Serial
 import java.io.Serializable
 
-class ContentRestrictions(
-  val ageRestriction: AgeRestriction? = null,
-  labelsAllow: Set<String> = emptySet(),
-  labelsExclude: Set<String> = emptySet(),
-) : Serializable {
-  val labelsExclude = labelsExclude.lowerNotBlank().toSet()
-
-  val labelsAllow =
-    labelsAllow
-      .lowerNotBlank()
-      .toSet()
-      .minus(this.labelsExclude)
-
+/**
+ * Fork note: content restrictions (age rating, sharing labels) are removed in this fork because
+ * the series-side metadata they applied to (AGE_RATING, SERIES_METADATA_SHARING) was dropped by
+ * V99991110000000, and the user-side storage was dropped by V99991110000001.
+ * The type is kept as an empty shell so search contexts and DAO plumbing compile unchanged;
+ * [isRestricted] is always false.
+ */
+class ContentRestrictions : Serializable {
   val isRestricted: Boolean
-    get() = ageRestriction != null || labelsAllow.isNotEmpty() || labelsExclude.isNotEmpty()
+    get() = false
 
-  override fun toString(): String = "ContentRestrictions(ageRestriction=$ageRestriction, labelsAllow=$labelsAllow, labelsExclude=$labelsExclude)"
+  override fun toString(): String = "ContentRestrictions()"
 
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
-    if (other !is ContentRestrictions) return false
-
-    if (ageRestriction != other.ageRestriction) return false
-    if (labelsAllow != other.labelsAllow) return false
-    if (labelsExclude != other.labelsExclude) return false
-
-    return true
+    return other is ContentRestrictions
   }
 
-  override fun hashCode(): Int {
-    var result = ageRestriction?.hashCode() ?: 0
-    result = 31 * result + labelsAllow.hashCode()
-    result = 31 * result + labelsExclude.hashCode()
-    return result
-  }
+  override fun hashCode(): Int = javaClass.hashCode()
 
   companion object {
     @Serial

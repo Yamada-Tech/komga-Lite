@@ -18,6 +18,7 @@ data class SettingsDto(
   val nextUiAsDefault: Boolean? = null,
   val siteName: String? = null,
   val logoImage: String? = null,
+  val webdavEnabled: Boolean? = null,
 )
 
 fun SettingsDto.public() =

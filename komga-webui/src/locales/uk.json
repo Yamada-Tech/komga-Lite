@@ -999,6 +999,8 @@
     "label_kepubify_path": "Шлях до kepubify",
     "label_kobo_port": "Зовнішній порт Kobo Sync",
     "label_kobo_proxy": "Запити синхронізації проксі-сервера Kobo до магазину Kobo",
+    "label_webdav_enabled": "Увімкнути endpoint WebDAV лише для читання (/webdav)",
+    "hint_webdav_enabled": "Застосовується негайно, без перезапуску.",
     "label_rememberme_duration": "Тривалість дії функції «Запам’ятати мене» (у днях)",
     "label_server_context_path": "Базова URL-адреса",
     "label_server_port": "Порт сервера",

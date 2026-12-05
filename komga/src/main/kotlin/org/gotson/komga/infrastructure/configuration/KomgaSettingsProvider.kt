@@ -120,6 +120,15 @@ class KomgaSettingsProvider(
       field = value
     }
 
+  // fork addition: read-only WebDAV endpoint toggle, default enabled (existing deployments rely on it).
+  // Checked per-request in WebDavServlet, so toggling takes effect without a restart.
+  var webdavEnabled: Boolean =
+    serverSettingsDao.getSettingByKey(Settings.WEBDAV_ENABLED.name, Boolean::class.java) ?: true
+    set(value) {
+      serverSettingsDao.saveSetting(Settings.WEBDAV_ENABLED.name, value)
+      field = value
+    }
+
   var siteName: String? =
     serverSettingsDao.getSettingByKey(Settings.SITE_NAME.name, String::class.java)?.ifBlank { null }
     set(value) {
@@ -150,4 +159,5 @@ private enum class Settings {
   NEXTUI_AS_DEFAULT,
   LOGO_IMAGE,
   SITE_NAME,
+  WEBDAV_ENABLED,
 }

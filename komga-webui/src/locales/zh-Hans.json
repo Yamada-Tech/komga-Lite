@@ -999,6 +999,8 @@
     "label_kepubify_path": "kepubify 的路径",
     "label_kobo_port": "Kobo 同步外部端口",
     "label_kobo_proxy": "代理 Kobo 同步请求至 Kobo 商店",
+    "label_webdav_enabled": "启用只读 WebDAV 端点 (/webdav)",
+    "hint_webdav_enabled": "立即生效，无需重启。",
     "label_rememberme_duration": "保持登录状态的时间（天数）",
     "label_server_context_path": "基本网址",
     "label_server_port": "服务器端口",

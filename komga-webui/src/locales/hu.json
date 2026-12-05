@@ -999,6 +999,8 @@
     "label_kepubify_path": "A kepubify elérési útvonala",
     "label_kobo_port": "Kobo szinkronizálás külső portja",
     "label_kobo_proxy": "Kobo szinkronizálási kérések átírányítása a Kobo áruházba",
+    "label_webdav_enabled": "Csak olvasású WebDAV-végpont (/webdav) engedélyezése",
+    "hint_webdav_enabled": "Azonnal érvényes, nem szükséges újraindítás.",
     "label_rememberme_duration": "Emlékezz rám időtartam (napokban)",
     "label_server_context_path": "Alap URL",
     "label_server_port": "Szerver portja",

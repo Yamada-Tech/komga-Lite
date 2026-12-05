@@ -15,6 +15,7 @@ import org.gotson.komga.domain.persistence.BookRepository
 import org.gotson.komga.domain.persistence.LibraryRepository
 import org.gotson.komga.domain.persistence.MediaRepository
 import org.gotson.komga.domain.persistence.SeriesRepository
+import org.gotson.komga.infrastructure.configuration.KomgaSettingsProvider
 import org.gotson.komga.infrastructure.security.KomgaPrincipal
 import org.gotson.komga.interfaces.api.ContentRestrictionChecker
 import org.junit.jupiter.api.AfterEach
@@ -35,6 +36,7 @@ class WebDavServletTest {
   private val bookRepository = mockk<BookRepository>(relaxed = true)
   private val mediaRepository = mockk<MediaRepository>(relaxed = true)
   private val contentRestrictionChecker = mockk<ContentRestrictionChecker>(relaxed = true)
+  private val komgaSettingsProvider = mockk<KomgaSettingsProvider>(relaxed = true)
 
   private lateinit var servlet: WebDavServlet
 
@@ -42,7 +44,8 @@ class WebDavServletTest {
 
   @BeforeEach
   fun setUp() {
-    servlet = WebDavServlet(libraryRepository, seriesRepository, bookRepository, mediaRepository, contentRestrictionChecker)
+    every { komgaSettingsProvider.webdavEnabled } returns true
+    servlet = WebDavServlet(libraryRepository, seriesRepository, bookRepository, mediaRepository, contentRestrictionChecker, komgaSettingsProvider)
     authenticate(user)
   }
 
@@ -89,6 +92,21 @@ class WebDavServletTest {
     servlet.handle(request("PROPFIND", null), response)
 
     assertThat(response.status).isEqualTo(403)
+  }
+
+  @Test
+  fun `given webdav disabled when any request then returns 404 without DAV header`() {
+    every { komgaSettingsProvider.webdavEnabled } returns false
+
+    val response = MockHttpServletResponse()
+    servlet.handle(request("OPTIONS", null), response)
+
+    assertThat(response.status).isEqualTo(404)
+    assertThat(response.getHeader("DAV")).isNull()
+
+    val propfindResponse = MockHttpServletResponse()
+    servlet.handle(request("PROPFIND", null), propfindResponse)
+    assertThat(propfindResponse.status).isEqualTo(404)
   }
 
   @Test

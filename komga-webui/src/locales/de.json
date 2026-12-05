@@ -999,6 +999,8 @@
     "label_kepubify_path": "Dateipfad zu kepubify",
     "label_kobo_port": "Kobo Sync externer Port",
     "label_kobo_proxy": "Proxy Kobo Sync Anfrage für den Kobo Store",
+    "label_webdav_enabled": "Schreibgeschützten WebDAV-Endpunkt (/webdav) aktivieren",
+    "hint_webdav_enabled": "Wirkt sofort, kein Neustart erforderlich.",
     "label_rememberme_duration": "Laufzeit der Erinnere dich an mich Funktion (in Tagen)",
     "label_server_context_path": "Basis URL",
     "label_server_port": "Server Port",

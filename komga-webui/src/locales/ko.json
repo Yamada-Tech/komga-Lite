@@ -999,6 +999,8 @@
     "label_kepubify_path": "kepubify 경로",
     "label_kobo_port": "Kobo 동기화 외부 포트",
     "label_kobo_proxy": "Kobo Sync 요청을 Kobo Store로 프록시하기",
+    "label_webdav_enabled": "읽기 전용 WebDAV 엔드포인트(/webdav) 사용",
+    "hint_webdav_enabled": "재시작 없이 즉시 적용됩니다.",
     "label_rememberme_duration": "로그인 상태 유지 기간(일)",
     "label_server_context_path": "기본 URL",
     "label_server_port": "서버 포트",

@@ -999,6 +999,8 @@
     "label_kepubify_path": "Jalur ke kepubify",
     "label_kobo_port": "Port eksternal Kobo Sync",
     "label_kobo_proxy": "Proksi permintaan Kobo Sync ke Kobo Store",
+    "label_webdav_enabled": "Aktifkan endpoint WebDAV hanya-baca (/webdav)",
+    "hint_webdav_enabled": "Berlaku segera, tanpa perlu restart.",
     "label_rememberme_duration": "Durasi ingat saya (dalam hari)",
     "label_server_context_path": "Base URL",
     "label_server_port": "Port Server",

@@ -12,6 +12,7 @@ import org.gotson.komga.domain.persistence.BookRepository
 import org.gotson.komga.domain.persistence.LibraryRepository
 import org.gotson.komga.domain.persistence.MediaRepository
 import org.gotson.komga.domain.persistence.SeriesRepository
+import org.gotson.komga.infrastructure.configuration.KomgaSettingsProvider
 import org.gotson.komga.infrastructure.security.KomgaPrincipal
 import org.gotson.komga.infrastructure.web.getMediaTypeOrDefault
 import org.gotson.komga.interfaces.api.ContentRestrictionChecker
@@ -70,6 +71,7 @@ class WebDavServlet(
   private val bookRepository: BookRepository,
   private val mediaRepository: MediaRepository,
   private val contentRestrictionChecker: ContentRestrictionChecker,
+  private val komgaSettingsProvider: KomgaSettingsProvider,
 ) : HttpServlet() {
   override fun service(
     request: HttpServletRequest,
@@ -84,6 +86,9 @@ class WebDavServlet(
     request: HttpServletRequest,
     response: HttpServletResponse,
   ) {
+    // fork addition: the endpoint can be disabled at runtime through server settings;
+    // disabled means treated as non-existent (404), so no capability is advertised.
+    if (!komgaSettingsProvider.webdavEnabled) return sendNotFound(response)
     response.setHeader("DAV", "1")
     when (request.method) {
       "OPTIONS" -> handleOptions(response)

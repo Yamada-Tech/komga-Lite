@@ -1,9 +1,6 @@
 package org.gotson.komga.infrastructure.jooq.main
 
 import org.assertj.core.api.Assertions.assertThat
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.AllowExclude
-import org.gotson.komga.domain.model.ContentRestrictions
 import org.gotson.komga.domain.model.KomgaUser
 import org.gotson.komga.domain.model.UserRoles
 import org.gotson.komga.domain.model.makeLibrary
@@ -63,9 +60,7 @@ class KomgaUserDaoTest(
       assertThat(roles).containsExactlyInAnyOrder(UserRoles.FILE_DOWNLOAD, UserRoles.PAGE_STREAMING)
       assertThat(sharedLibrariesIds).containsExactly(library.id)
       assertThat(sharedAllLibraries).isFalse
-      assertThat(restrictions.ageRestriction).isNull()
-      assertThat(restrictions.labelsAllow).isEmpty()
-      assertThat(restrictions.labelsExclude).isEmpty()
+      assertThat(restrictions.isRestricted).isFalse
     }
   }
 
@@ -77,22 +72,12 @@ class KomgaUserDaoTest(
         password = "password",
         sharedLibrariesIds = setOf(library.id),
         sharedAllLibraries = false,
-        restrictions =
-          ContentRestrictions(
-            ageRestriction = AgeRestriction(10, AllowExclude.ALLOW_ONLY),
-            labelsAllow = setOf("allow"),
-            labelsExclude = setOf("exclude"),
-          ),
       )
 
     komgaUserDao.insert(user)
     val created = komgaUserDao.findByIdOrNull(user.id)!!
     with(created) {
-      assertThat(restrictions.ageRestriction).isNotNull
-      assertThat(restrictions.ageRestriction!!.age).isEqualTo(10)
-      assertThat(restrictions.ageRestriction.restriction).isEqualTo(AllowExclude.ALLOW_ONLY)
-      assertThat(restrictions.labelsAllow).containsExactly("allow")
-      assertThat(restrictions.labelsExclude).containsExactly("exclude")
+      assertThat(restrictions.isRestricted).isFalse
     }
 
     val modified =
@@ -102,12 +87,6 @@ class KomgaUserDaoTest(
         roles = setOf(UserRoles.ADMIN, UserRoles.FILE_DOWNLOAD, UserRoles.PAGE_STREAMING, UserRoles.KOBO_SYNC),
         sharedLibrariesIds = emptySet(),
         sharedAllLibraries = true,
-        restrictions =
-          ContentRestrictions(
-            ageRestriction = AgeRestriction(16, AllowExclude.EXCLUDE),
-            labelsAllow = setOf("allow2"),
-            labelsExclude = setOf("exclude2"),
-          ),
       )
     val modifiedDate = LocalDateTime.now()
     komgaUserDao.update(modified)
@@ -124,18 +103,7 @@ class KomgaUserDaoTest(
       assertThat(roles).containsExactlyInAnyOrder(UserRoles.ADMIN, UserRoles.FILE_DOWNLOAD, UserRoles.PAGE_STREAMING, UserRoles.KOBO_SYNC)
       assertThat(sharedLibrariesIds).isEmpty()
       assertThat(sharedAllLibraries).isTrue
-      assertThat(restrictions.ageRestriction).isNotNull
-      assertThat(restrictions.ageRestriction!!.age).isEqualTo(16)
-      assertThat(restrictions.ageRestriction.restriction).isEqualTo(AllowExclude.EXCLUDE)
-      assertThat(restrictions.labelsAllow).containsExactly("allow2")
-      assertThat(restrictions.labelsExclude).containsExactly("exclude2")
-    }
-
-    komgaUserDao.update(modifiedSaved.copy(restrictions = ContentRestrictions()))
-    with(komgaUserDao.findByIdOrNull(modified.id)!!) {
-      assertThat(restrictions.ageRestriction).isNull()
-      assertThat(restrictions.labelsAllow).isEmpty()
-      assertThat(restrictions.labelsExclude).isEmpty()
+      assertThat(restrictions.isRestricted).isFalse
     }
   }
 

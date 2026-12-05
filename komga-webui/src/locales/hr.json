@@ -999,6 +999,8 @@
     "label_kepubify_path": "Staza do kepubify",
     "label_kobo_port": "Eksterni priključak Kobo sinkronizacije",
     "label_kobo_proxy": "Zahtjevi servera Kobo sinkronizacije za Kobo trgovinu",
+    "label_webdav_enabled": "Enable read-only WebDAV endpoint (/webdav)",
+    "hint_webdav_enabled": "Applies immediately, no restart required.",
     "label_rememberme_duration": "„Zapamti me” trajanje (u danima)",
     "label_server_context_path": "Osnovni URL",
     "label_server_port": "Priključak servera",

@@ -913,6 +913,8 @@
     "label_kepubify_path": "Путь к kepubify",
     "label_kobo_port": "Внешний порт синхронизации Kobo",
     "label_kobo_proxy": "Проксировать запросы синхронизации Kobo в магазин Kobo",
+    "label_webdav_enabled": "Включить эндпоинт WebDAV только для чтения (/webdav)",
+    "hint_webdav_enabled": "Применяется сразу, без перезапуска.",
     "label_rememberme_duration": "Длительность сессии (в днях)",
     "label_server_context_path": "Базовый URL",
     "label_server_port": "Порт сервера",

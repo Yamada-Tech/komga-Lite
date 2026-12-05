@@ -999,6 +999,8 @@
     "label_kepubify_path": "เส้นทางไปยัง kepubify",
     "label_kobo_port": "พอร์ตภายนอกของ Kobo Sync",
     "label_kobo_proxy": "พร็อกซีคำขอ Kobo Sync ไปยัง Kobo Store",
+    "label_webdav_enabled": "เปิดใช้ endpoint WebDAV แบบอ่านอย่างเดียว (/webdav)",
+    "hint_webdav_enabled": "มีผลทันที ไม่ต้องรีสตาร์ท",
     "label_rememberme_duration": "ระยะเวลาจดจำฉัน (เป็นวัน)",
     "label_server_context_path": "URL พื้นฐาน",
     "label_server_port": "พอร์ตเซิร์ฟเวอร์",

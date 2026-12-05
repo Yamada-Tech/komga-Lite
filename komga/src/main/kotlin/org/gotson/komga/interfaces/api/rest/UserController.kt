@@ -2,8 +2,6 @@ package org.gotson.komga.interfaces.api.rest
 
 import io.swagger.v3.oas.annotations.Operation
 import jakarta.validation.Valid
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.ContentRestrictions
 import org.gotson.komga.domain.model.DuplicateNameException
 import org.gotson.komga.domain.model.KomgaUser
 import org.gotson.komga.domain.model.UserEmailAlreadyExistsException
@@ -14,7 +12,6 @@ import org.gotson.komga.domain.service.KomgaUserLifecycle
 import org.gotson.komga.infrastructure.openapi.OpenApiConfiguration.TagNames
 import org.gotson.komga.infrastructure.security.KomgaPrincipal
 import org.gotson.komga.interfaces.api.persistence.RecentReadsDtoRepository
-import org.gotson.komga.interfaces.api.rest.dto.AllowExcludeDto
 import org.gotson.komga.interfaces.api.rest.dto.ApiKeyDto
 import org.gotson.komga.interfaces.api.rest.dto.ApiKeyRequestDto
 import org.gotson.komga.interfaces.api.rest.dto.PasswordUpdateDto
@@ -101,19 +98,6 @@ class UserController(
                   emptySet()
                 else
                   libraryRepository.findAllByIds(sharedLibraries.libraryIds).map { it.id }.toSet(),
-              // keep existing behaviour before those properties were added, by default no restrictions are applied
-              restrictions =
-                ContentRestrictions(
-                  ageRestriction =
-                    ageRestriction.let {
-                      if (it == null || it.restriction == AllowExcludeDto.NONE)
-                        null
-                      else
-                        AgeRestriction(it.age, it.restriction.toDomain())
-                    },
-                  labelsAllow = labelsAllow ?: emptySet(),
-                  labelsExclude = labelsExclude ?: emptySet(),
-                ),
             )
           },
         ).toDto()
@@ -159,30 +143,6 @@ class UserController(
               } else {
                 existing.sharedLibrariesIds
               },
-            restrictions =
-              ContentRestrictions(
-                ageRestriction =
-                  if (isSet("ageRestriction")) {
-                    if (ageRestriction == null || ageRestriction?.restriction == AllowExcludeDto.NONE)
-                      null
-                    else
-                      AgeRestriction(ageRestriction!!.age, ageRestriction!!.restriction.toDomain())
-                  } else {
-                    existing.restrictions.ageRestriction
-                  },
-                labelsAllow =
-                  if (isSet("labelsAllow"))
-                    labelsAllow
-                      ?: emptySet()
-                  else
-                    existing.restrictions.labelsAllow,
-                labelsExclude =
-                  if (isSet("labelsExclude"))
-                    labelsExclude
-                      ?: emptySet()
-                  else
-                    existing.restrictions.labelsExclude,
-              ),
           )
         }
       userLifecycle.updateUser(updatedUser)

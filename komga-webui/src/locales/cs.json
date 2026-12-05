@@ -999,6 +999,8 @@
     "label_kepubify_path": "Cesta ke kepubify",
     "label_kobo_port": "Kobo Sync externí port",
     "label_kobo_proxy": "Přesměrovat požadavky Kobo Sync do Kobo Store",
+    "label_webdav_enabled": "Povolit endpoint WebDAV pouze pro čtení (/webdav)",
+    "hint_webdav_enabled": "Platí okamžitě, bez restartu.",
     "label_rememberme_duration": "Doba trvání \"Zapamatovat si\" (ve dnech)",
     "label_server_context_path": "Základní URL",
     "label_server_port": "Port serveru",

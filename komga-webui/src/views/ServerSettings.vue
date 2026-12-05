@@ -108,6 +108,14 @@
         </v-text-field>
 
         <v-checkbox
+          v-model="form.webdavEnabled"
+          @change="$v.form.webdavEnabled.$touch()"
+          :label="$t('server_settings.label_webdav_enabled')"
+          :hint="$t('server_settings.hint_webdav_enabled')"
+          persistent-hint
+        />
+
+        <v-checkbox
           v-model="form.koboProxy"
           @change="$v.form.koboProxy.$touch()"
           :label="$t('server_settings.label_kobo_proxy')"
@@ -280,6 +288,7 @@ export default Vue.extend({
       koboPort: undefined,
       kepubifyPath: undefined,
       siteName: '',
+      webdavEnabled: true,
     },
     existingSettings: {} as SettingsDto,
     dialogRegenerateThumbnails: false,
@@ -317,6 +326,7 @@ export default Vue.extend({
       },
       kepubifyPath: {},
       siteName: {},
+      webdavEnabled: {},
     },
   },
   mounted() {
@@ -448,6 +458,8 @@ export default Vue.extend({
       if (this.$v.form?.siteName?.$dirty)
         // empty string means: revert to the default site name
         this.$_.merge(newSettings, {siteName: this.form.siteName || null})
+      if (this.$v.form?.webdavEnabled?.$dirty)
+        this.$_.merge(newSettings, {webdavEnabled: this.form.webdavEnabled})
 
       await this.$komgaSettings.updateSettings(newSettings)
       await this.refreshSettings()

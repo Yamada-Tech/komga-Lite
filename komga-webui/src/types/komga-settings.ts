@@ -11,6 +11,7 @@ export interface SettingsDto {
   kepubifyPath: SettingMultiSource<string>,
   siteName?: string,
   logoImage?: string,
+  webdavEnabled?: boolean,
 }
 
 export interface BrandingDto {
@@ -37,6 +38,7 @@ export interface SettingsUpdateDto {
   koboPort?: number,
   kepubifyPath?: string,
   siteName?: string | null,
+  webdavEnabled?: boolean,
 }
 
 export enum ThumbnailSizeDto {

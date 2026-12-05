@@ -1,9 +1,6 @@
 package org.gotson.komga.interfaces.api.rest
 
 import org.assertj.core.api.Assertions.assertThat
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.AllowExclude
-import org.gotson.komga.domain.model.ContentRestrictions
 import org.gotson.komga.domain.model.KomgaUser
 import org.gotson.komga.domain.model.UserRoles
 import org.gotson.komga.domain.model.makeLibrary
@@ -11,7 +8,6 @@ import org.gotson.komga.domain.persistence.KomgaUserRepository
 import org.gotson.komga.domain.persistence.LibraryRepository
 import org.gotson.komga.domain.service.KomgaUserLifecycle
 import org.gotson.komga.domain.service.LibraryLifecycle
-import org.gotson.komga.interfaces.api.rest.dto.AllowExcludeDto
 import org.hamcrest.Matchers.allOf
 import org.hamcrest.Matchers.hasItem
 import org.hamcrest.text.MatchesPattern
@@ -111,8 +107,9 @@ class UserControllerApiSpec(
           jsonPath("$.roles") { value(hasItem("USER")) }
           jsonPath("$.sharedAllLibraries") { value(true) }
           jsonPath("$.sharedLibrariesId") { doesNotExist() }
-          jsonPath("$.labelsAllow") { isEmpty() }
-          jsonPath("$.labelsExclude") { isEmpty() }
+          // fork note: restriction fields removed from UserDto
+          jsonPath("$.labelsAllow") { doesNotExist() }
+          jsonPath("$.labelsExclude") { doesNotExist() }
           jsonPath("$.ageRestriction") { doesNotExist() }
         }
     }
@@ -128,12 +125,6 @@ class UserControllerApiSpec(
         "email":"newuser@example.org",
         "password":"password",
         "roles": ["${UserRoles.FILE_DOWNLOAD.name}"],
-        "ageRestriction": {
-          "age": 5,
-          "restriction": "${AllowExcludeDto.NONE}"
-        },
-        "labelsAllow": ["allowTag"],
-        "labelsExclude": ["excludeTag"],
         "sharedLibraries": {
           "all": "false",
           "libraryIds" : ["1", "157"]
@@ -148,9 +139,6 @@ class UserControllerApiSpec(
       }.andExpect {
         status { isCreated() }
         jsonPath("$.roles") { value(allOf(hasItem("USER"), hasItem(UserRoles.FILE_DOWNLOAD.name))) }
-        jsonPath("$.labelsAllow") { value(hasItem("allowtag")) }
-        jsonPath("$.labelsExclude") { value(hasItem("excludetag")) }
-        jsonPath("$.ageRestriction") { doesNotExist() }
         jsonPath("$.sharedAllLibraries") { value(false) }
         jsonPath("$.sharedLibrariesIds") { value(hasItem("1")) }
       }
@@ -166,12 +154,6 @@ class UserControllerApiSpec(
         "email":"newuser@example.org",
         "password":"password",
         "roles": ["${UserRoles.FILE_DOWNLOAD.name}"],
-        "ageRestriction": {
-          "age": 5,
-          "restriction": "${AllowExcludeDto.ALLOW_ONLY}"
-        },
-        "labelsAllow": ["allowTag"],
-        "labelsExclude": ["excludeTag"],
         "sharedLibraries": {
           "all": "false",
           "libraryIds" : ["1", "157"]
@@ -186,10 +168,6 @@ class UserControllerApiSpec(
       }.andExpect {
         status { isCreated() }
         jsonPath("$.roles") { value(allOf(hasItem("USER"), hasItem(UserRoles.FILE_DOWNLOAD.name))) }
-        jsonPath("$.labelsAllow") { value(hasItem("allowtag")) }
-        jsonPath("$.labelsExclude") { value(hasItem("excludetag")) }
-        jsonPath("$.ageRestriction.age") { value(5) }
-        jsonPath("$.ageRestriction.restriction") { value(AllowExclude.ALLOW_ONLY.name) }
         jsonPath("$.sharedAllLibraries") { value(false) }
         jsonPath("$.sharedLibrariesIds") { value(hasItem("1")) }
       }
@@ -349,213 +327,8 @@ class UserControllerApiSpec(
       }
     }
 
-    @Test
-    @WithMockCustomUser(id = "admin", roles = ["ADMIN"])
-    fun `given user without labels restrictions when adding restrictions then restrictions are updated`() {
-      val user = KomgaUser("user@example.org", "", id = "user")
-      userLifecycle.createUser(user)
+    // fork note: label/age restriction update tests removed together with the content restriction feature.
 
-      // language=JSON
-      val jsonString =
-        """
-        {
-          "labelsAllow": ["cute", "kids"],
-          "labelsExclude": ["adult"]
-        }
-        """.trimIndent()
-
-      mockMvc
-        .patch("/api/v2/users/${user.id}") {
-          contentType = MediaType.APPLICATION_JSON
-          content = jsonString
-        }.andExpect {
-          status { isNoContent() }
-        }
-
-      with(userRepository.findByIdOrNull(user.id)) {
-        assertThat(this).isNotNull
-        assertThat(this!!.restrictions.labelsAllow).containsExactlyInAnyOrder("cute", "kids")
-        assertThat(this.restrictions.labelsExclude).containsOnly("adult")
-      }
-    }
-
-    @Test
-    @WithMockCustomUser(id = "admin", roles = ["ADMIN"])
-    fun `given user with labels restrictions when removing restrictions then restrictions are updated`() {
-      val user =
-        KomgaUser(
-          "user@example.org",
-          "",
-          restrictions =
-            ContentRestrictions(
-              labelsAllow = setOf("kids", "cute"),
-              labelsExclude = setOf("adult"),
-            ),
-          id = "user",
-        )
-      userLifecycle.createUser(user)
-
-      // language=JSON
-      val jsonString =
-        """
-        {
-          "labelsAllow": [],
-          "labelsExclude": null
-        }
-        """.trimIndent()
-
-      mockMvc
-        .patch("/api/v2/users/${user.id}") {
-          contentType = MediaType.APPLICATION_JSON
-          content = jsonString
-        }.andExpect {
-          status { isNoContent() }
-        }
-
-      with(userRepository.findByIdOrNull(user.id)) {
-        assertThat(this).isNotNull
-        assertThat(this!!.restrictions.labelsAllow).isEmpty()
-        assertThat(this.restrictions.labelsExclude).isEmpty()
-      }
-    }
-
-    @Test
-    @WithMockCustomUser(id = "admin", roles = ["ADMIN"])
-    fun `given user without age restriction when adding restrictions then restrictions are updated`() {
-      val user = KomgaUser("user@example.org", "", id = "user")
-      userLifecycle.createUser(user)
-
-      // language=JSON
-      val jsonString =
-        """
-        {
-          "ageRestriction": {
-            "age": 12,
-            "restriction": "ALLOW_ONLY"
-          }
-        }
-        """.trimIndent()
-
-      mockMvc
-        .patch("/api/v2/users/${user.id}") {
-          contentType = MediaType.APPLICATION_JSON
-          content = jsonString
-        }.andExpect {
-          status { isNoContent() }
-        }
-
-      with(userRepository.findByIdOrNull(user.id)) {
-        assertThat(this).isNotNull
-        assertThat(this!!.restrictions.ageRestriction).isNotNull
-        assertThat(this.restrictions.ageRestriction!!.age).isEqualTo(12)
-        assertThat(this.restrictions.ageRestriction.restriction).isEqualTo(AllowExclude.ALLOW_ONLY)
-      }
-    }
-
-    @Test
-    @WithMockCustomUser(id = "admin", roles = ["ADMIN"])
-    fun `given user without age restriction when adding incorrect restrictions then bad request`() {
-      val user = KomgaUser("user@example.org", "", id = "user")
-      userLifecycle.createUser(user)
-
-      // language=JSON
-      val jsonString =
-        """
-        {
-          "ageRestriction": {
-            "age": -12,
-            "restriction": "ALLOW_ONLY"
-          }
-        }
-        """.trimIndent()
-
-      mockMvc
-        .patch("/api/v2/users/${user.id}") {
-          contentType = MediaType.APPLICATION_JSON
-          content = jsonString
-        }.andExpect {
-          status { isBadRequest() }
-        }
-    }
-
-    @Test
-    @WithMockCustomUser(id = "admin", roles = ["ADMIN"])
-    fun `given user with age restriction when removing restriction then restrictions are updated`() {
-      val user =
-        KomgaUser(
-          "user@example.org",
-          "",
-          restrictions =
-            ContentRestrictions(
-              ageRestriction = AgeRestriction(12, AllowExclude.ALLOW_ONLY),
-            ),
-          id = "user",
-        )
-      userLifecycle.createUser(user)
-
-      // language=JSON
-      val jsonString =
-        """
-        {
-          "ageRestriction": null
-        }
-        """.trimIndent()
-
-      mockMvc
-        .patch("/api/v2/users/${user.id}") {
-          contentType = MediaType.APPLICATION_JSON
-          content = jsonString
-        }.andExpect {
-          status { isNoContent() }
-        }
-
-      with(userRepository.findByIdOrNull(user.id)) {
-        assertThat(this).isNotNull
-        assertThat(this!!.restrictions.ageRestriction).isNull()
-      }
-    }
-
-    @Test
-    @WithMockCustomUser(id = "admin", roles = ["ADMIN"])
-    fun `given user with age restriction when changing restriction then restrictions are updated`() {
-      val user =
-        KomgaUser(
-          "user@example.org",
-          "",
-          restrictions =
-            ContentRestrictions(
-              ageRestriction = AgeRestriction(12, AllowExclude.ALLOW_ONLY),
-            ),
-          id = "user",
-        )
-      userLifecycle.createUser(user)
-
-      // language=JSON
-      val jsonString =
-        """
-        {
-          "ageRestriction": {
-            "age": 16,
-            "restriction": "EXCLUDE"
-          }
-        }
-        """.trimIndent()
-
-      mockMvc
-        .patch("/api/v2/users/${user.id}") {
-          contentType = MediaType.APPLICATION_JSON
-          content = jsonString
-        }.andExpect {
-          status { isNoContent() }
-        }
-
-      with(userRepository.findByIdOrNull(user.id)) {
-        assertThat(this).isNotNull
-        assertThat(this!!.restrictions.ageRestriction).isNotNull
-        assertThat(this.restrictions.ageRestriction!!.age).isEqualTo(16)
-        assertThat(this.restrictions.ageRestriction.restriction).isEqualTo(AllowExclude.EXCLUDE)
-      }
-    }
   }
 
   @Nested

@@ -999,6 +999,8 @@
     "label_kepubify_path": "Localização do kepubify",
     "label_kobo_port": "Porta externa do Kobo Sync",
     "label_kobo_proxy": "Proxy Kobo Sync para sincronização com a Kobo Store",
+    "label_webdav_enabled": "Ativar endpoint WebDAV somente leitura (/webdav)",
+    "hint_webdav_enabled": "Aplicado imediatamente, sem reiniciar.",
     "label_rememberme_duration": "Duração do Lembrar de mim (em dias)",
     "label_server_context_path": "URL Base",
     "label_server_port": "Porta do servidor",

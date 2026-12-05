@@ -1,8 +1,5 @@
 package org.gotson.komga.interfaces.api.rest
 
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.AllowExclude
-import org.gotson.komga.domain.model.ContentRestrictions
 import org.gotson.komga.domain.model.KomgaUser
 import org.gotson.komga.domain.model.UserRoles
 import org.gotson.komga.infrastructure.security.KomgaPrincipal
@@ -41,18 +38,7 @@ class WithMockCustomUserSecurityContextFactory : WithSecurityContextFactory<With
           roles = UserRoles.valuesOf(customUser.roles.toList()),
           sharedLibrariesIds = customUser.sharedLibraries.toSet(),
           sharedAllLibraries = customUser.sharedAllLibraries,
-          restrictions =
-            ContentRestrictions(
-              ageRestriction =
-                if (customUser.allowAgeUnder >= 0)
-                  AgeRestriction(customUser.allowAgeUnder, AllowExclude.ALLOW_ONLY)
-                else if (customUser.excludeAgeOver >= 0)
-                  AgeRestriction(customUser.excludeAgeOver, AllowExclude.EXCLUDE)
-                else
-                  null,
-              labelsAllow = customUser.allowLabels.toSet(),
-              labelsExclude = customUser.excludeLabels.toSet(),
-            ),
+          // fork note: content restrictions removed; the annotation's restriction parameters are unused.
           id = customUser.id,
         ),
       )

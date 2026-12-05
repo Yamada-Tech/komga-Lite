@@ -1,7 +1,5 @@
 package org.gotson.komga.infrastructure.jooq.main
 
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.AllowExclude
 import org.gotson.komga.domain.model.ApiKey
 import org.gotson.komga.domain.model.ContentRestrictions
 import org.gotson.komga.domain.model.KomgaUser
@@ -29,7 +27,6 @@ class KomgaUserDao(
   private val u = Tables.USER
   private val ur = Tables.USER_ROLE
   private val ul = Tables.USER_LIBRARY_SHARING
-  private val us = Tables.USER_SHARING
   private val ar = Tables.ANNOUNCEMENTS_READ
   private val uak = Tables.USER_API_KEY
 
@@ -67,11 +64,6 @@ class KomgaUserDao(
     this
       .fetchGroups({ it.into(u) }, { it.into(ul) })
       .map { (userRecord, ulr) ->
-        val usr =
-          dsl
-            .selectFrom(us)
-            .where(us.USER_ID.eq(userRecord.id))
-            .toList()
         val roles =
           dsl
             .select(ur.ROLE)
@@ -84,16 +76,7 @@ class KomgaUserDao(
           roles = UserRoles.valuesOf(roles),
           sharedLibrariesIds = ulr.mapNotNull { it.libraryId }.toSet(),
           sharedAllLibraries = userRecord.sharedAllLibraries,
-          restrictions =
-            ContentRestrictions(
-              ageRestriction =
-                if (userRecord.ageRestriction != null && userRecord.ageRestrictionAllowOnly != null)
-                  AgeRestriction(userRecord.ageRestriction, if (userRecord.ageRestrictionAllowOnly) AllowExclude.ALLOW_ONLY else AllowExclude.EXCLUDE)
-                else
-                  null,
-              labelsAllow = usr.filter { it.allow }.map { it.label }.toSet(),
-              labelsExclude = usr.filterNot { it.allow }.map { it.label }.toSet(),
-            ),
+          restrictions = ContentRestrictions(),
           id = userRecord.id,
           createdDate = userRecord.createdDate.toCurrentTimeZone(),
           lastModifiedDate = userRecord.lastModifiedDate.toCurrentTimeZone(),
@@ -109,19 +92,10 @@ class KomgaUserDao(
       .set(u.EMAIL, user.email)
       .set(u.PASSWORD, user.password)
       .set(u.SHARED_ALL_LIBRARIES, user.sharedAllLibraries)
-      .set(u.AGE_RESTRICTION, user.restrictions.ageRestriction?.age)
-      .set(
-        u.AGE_RESTRICTION_ALLOW_ONLY,
-        when (user.restrictions.ageRestriction?.restriction) {
-          AllowExclude.ALLOW_ONLY -> true
-          AllowExclude.EXCLUDE -> false
-          null -> null
-        },
-      ).execute()
+      .execute()
 
     dslRW.insertRoles(user)
     dslRW.insertSharedLibraries(user)
-    dslRW.insertSharingRestrictions(user)
   }
 
   override fun insert(apiKey: ApiKey) {
@@ -141,15 +115,7 @@ class KomgaUserDao(
       .set(u.EMAIL, user.email)
       .set(u.PASSWORD, user.password)
       .set(u.SHARED_ALL_LIBRARIES, user.sharedAllLibraries)
-      .set(u.AGE_RESTRICTION, user.restrictions.ageRestriction?.age)
-      .set(
-        u.AGE_RESTRICTION_ALLOW_ONLY,
-        when (user.restrictions.ageRestriction?.restriction) {
-          AllowExclude.ALLOW_ONLY -> true
-          AllowExclude.EXCLUDE -> false
-          null -> null
-        },
-      ).set(u.LAST_MODIFIED_DATE, LocalDateTime.now(ZoneId.of("Z")))
+      .set(u.LAST_MODIFIED_DATE, LocalDateTime.now(ZoneId.of("Z")))
       .where(u.ID.eq(user.id))
       .execute()
 
@@ -163,14 +129,8 @@ class KomgaUserDao(
       .where(ul.USER_ID.eq(user.id))
       .execute()
 
-    dslRW
-      .deleteFrom(us)
-      .where(us.USER_ID.eq(user.id))
-      .execute()
-
     dslRW.insertRoles(user)
     dslRW.insertSharedLibraries(user)
-    dslRW.insertSharingRestrictions(user)
   }
 
   override fun updateLastLoginDate(userId: String) {
@@ -213,29 +173,10 @@ class KomgaUserDao(
     }
   }
 
-  private fun DSLContext.insertSharingRestrictions(user: KomgaUser) {
-    user.restrictions.labelsAllow.forEach { label ->
-      this
-        .insertInto(us)
-        .columns(us.USER_ID, us.ALLOW, us.LABEL)
-        .values(user.id, true, label)
-        .execute()
-    }
-
-    user.restrictions.labelsExclude.forEach { label ->
-      this
-        .insertInto(us)
-        .columns(us.USER_ID, us.ALLOW, us.LABEL)
-        .values(user.id, false, label)
-        .execute()
-    }
-  }
-
   @Transactional
   override fun delete(userId: String) {
     dslRW.deleteFrom(uak).where(uak.USER_ID.equal(userId)).execute()
     dslRW.deleteFrom(ar).where(ar.USER_ID.equal(userId)).execute()
-    dslRW.deleteFrom(us).where(us.USER_ID.equal(userId)).execute()
     dslRW.deleteFrom(ul).where(ul.USER_ID.equal(userId)).execute()
     dslRW.deleteFrom(ur).where(ur.USER_ID.equal(userId)).execute()
     dslRW.deleteFrom(u).where(u.ID.equal(userId)).execute()
@@ -245,7 +186,6 @@ class KomgaUserDao(
   override fun deleteAll() {
     dslRW.deleteFrom(uak).execute()
     dslRW.deleteFrom(ar).execute()
-    dslRW.deleteFrom(us).execute()
     dslRW.deleteFrom(ul).execute()
     dslRW.deleteFrom(ur).execute()
     dslRW.deleteFrom(u).execute()

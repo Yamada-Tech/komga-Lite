@@ -993,6 +993,8 @@
     "label_kepubify_path": "Kepubify yolu",
     "label_kobo_port": "Kobo Sync portu",
     "label_kobo_proxy": "Kobo Sync isteklerini Kobo Store'a yönlendir",
+    "label_webdav_enabled": "Salt-okunur WebDAV uç noktasını (/webdav) etkinleştir",
+    "hint_webdav_enabled": "Yeniden başlatma gerekmeden hemen uygulanır.",
     "label_rememberme_duration": "Beni hatırla süresi (gün)",
     "label_server_context_path": "Esas URL",
     "label_server_port": "Sunucu Portu",

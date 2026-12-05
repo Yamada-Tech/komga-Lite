@@ -2,13 +2,13 @@ package org.gotson.komga.interfaces.api.rest.dto
 
 import com.fasterxml.jackson.annotation.JsonFormat
 import com.fasterxml.jackson.annotation.JsonInclude
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.AllowExclude
 import org.gotson.komga.domain.model.KomgaUser
 import org.gotson.komga.infrastructure.security.KomgaPrincipal
 import org.gotson.komga.language.toUTC
 import java.time.LocalDateTime
 
+// fork note: content restriction fields (labelsAllow/labelsExclude/ageRestriction) were removed
+// together with their storage (V99991110000001).
 @JsonInclude(JsonInclude.Include.NON_NULL)
 data class UserDto(
   val id: String,
@@ -16,19 +16,9 @@ data class UserDto(
   val roles: Set<String>,
   val sharedAllLibraries: Boolean,
   val sharedLibrariesIds: Set<String>,
-  val labelsAllow: Set<String>,
-  val labelsExclude: Set<String>,
-  val ageRestriction: AgeRestrictionDto?,
   @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'")
   val lastLoginDate: LocalDateTime? = null,
 )
-
-data class AgeRestrictionDto(
-  val age: Int,
-  val restriction: AllowExclude,
-)
-
-fun AgeRestriction.toDto() = AgeRestrictionDto(age, restriction)
 
 fun KomgaUser.toDto() =
   UserDto(
@@ -37,9 +27,6 @@ fun KomgaUser.toDto() =
     roles = roles.map { it.name }.toSet() + "USER",
     sharedAllLibraries = sharedAllLibraries,
     sharedLibrariesIds = sharedLibrariesIds,
-    labelsAllow = restrictions.labelsAllow,
-    labelsExclude = restrictions.labelsExclude,
-    ageRestriction = restrictions.ageRestriction?.toDto(),
     lastLoginDate = lastLoginDate?.toUTC(),
   )
 

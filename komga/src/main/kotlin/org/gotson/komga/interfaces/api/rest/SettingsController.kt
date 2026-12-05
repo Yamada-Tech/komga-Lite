@@ -74,6 +74,7 @@ class SettingsController(
         komgaSettingsProvider.nextUiAsDefault,
         komgaSettingsProvider.siteName,
         komgaSettingsProvider.logoImage,
+        komgaSettingsProvider.webdavEnabled,
       )
 
     return if (principal.user.isAdmin) settingsDto else settingsDto.public()
@@ -104,6 +105,8 @@ class SettingsController(
     if (newSettings.isSet("kepubifyPath")) komgaSettingsProvider.kepubifyPath = newSettings.kepubifyPath
     newSettings.nextUiAsDefault?.let { komgaSettingsProvider.nextUiAsDefault = it }
     if (newSettings.isSet("siteName")) komgaSettingsProvider.siteName = newSettings.siteName?.ifBlank { null }
+    // fork addition: WebDAV toggle, evaluated per-request so it takes effect without a restart.
+    if (newSettings.isSet("webdavEnabled")) komgaSettingsProvider.webdavEnabled = newSettings.webdavEnabled == true
   }
 
   @GetMapping("branding", produces = [MediaType.APPLICATION_JSON_VALUE])

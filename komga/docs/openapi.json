@@ -7,7 +7,7 @@
       "url": "https://github.com/gotson/komga/blob/master/LICENSE"
     },
     "title": "Komga API",
-    "version": "1.30.1"
+    "version": "1.30.2"
   },
   "externalDocs": {
     "description": "Komga documentation",
@@ -23,11 +23,11 @@
       "description": "Local development server",
       "variables": {
         "port": {
+          "default": "25600",
           "enum": [
             "8080",
             "25600"
-          ],
-          "default": "25600"
+          ]
         }
       }
     }
@@ -71,15 +71,8 @@
       "name": "WebPub Manifest"
     },
     {
-      "name": "Import"
-    },
-    {
       "description": "Provide font files and CSS for the Epub Reader.",
       "name": "Fonts"
-    },
-    {
-      "description": "Manage duplicate pages. Duplicate pages are identified by a page hash.",
-      "name": "Duplicate Pages"
     },
     {
       "description": "Manage collections.",
@@ -137,10 +130,6 @@
     {
       "description": "Manage server tasks",
       "name": "Tasks"
-    },
-    {
-      "description": "Server events history",
-      "name": "History"
     },
     {
       "description": "List files from the host server\u0027s file system",
@@ -231,69 +220,9 @@
       },
       "summary": "Logout current session"
     },
-    "/api/v1/age-ratings": {
-      "get": {
-        "deprecated": true,
-        "description": "Use GET /v2/age-ratings instead. Deprecated since 1.26.0",
-        "operationId": "getAgeRatings_1",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "uniqueItems": true
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List age ratings",
-        "tags": [
-          "Deprecated",
-          "Referential metadata"
-        ]
-      }
-    },
     "/api/v1/announcements": {
       "get": {
-        "description": "Required role: **ADMIN**",
+        "description": "Always returns an empty feed in this fork.\n\nRequired role: **ADMIN**",
         "operationId": "getAnnouncements",
         "responses": {
           "200": {
@@ -658,110 +587,6 @@
         "tags": [
           "Books",
           "Deprecated"
-        ]
-      }
-    },
-    "/api/v1/books/duplicates": {
-      "get": {
-        "description": "Return books that have the same file hash.\n\nRequired role: **ADMIN**",
-        "operationId": "getBooksDuplicates",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property(,asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageBookDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List duplicate books",
-        "tags": [
-          "Books"
-        ]
-      }
-    },
-    "/api/v1/books/import": {
-      "post": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "importBooks",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BookImportBatchDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Import books",
-        "tags": [
-          "Import"
         ]
       }
     },
@@ -2815,6 +2640,14 @@
           },
           {
             "in": "query",
+            "name": "show_public_collections",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
             "name": "unpaged",
             "required": false,
             "schema": {
@@ -3092,28 +2925,6 @@
           },
           {
             "in": "query",
-            "name": "publisher",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
-            "name": "language",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "genre",
             "required": false,
             "schema": {
@@ -3136,17 +2947,6 @@
           },
           {
             "in": "query",
-            "name": "age_rating",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "release_year",
             "required": false,
             "schema": {
@@ -3159,14 +2959,6 @@
           {
             "in": "query",
             "name": "deleted",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "complete",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -3772,127 +3564,6 @@
         ]
       }
     },
-    "/api/v1/history": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getHistoricalEvents",
-        "parameters": [
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property(,asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageHistoricalEventDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List historical events",
-        "tags": [
-          "History"
-        ]
-      }
-    },
-    "/api/v1/languages": {
-      "get": {
-        "deprecated": true,
-        "description": "Use GET /v2/languages instead. Deprecated since 1.26.0",
-        "operationId": "getLanguages_1",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "uniqueItems": true
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List languages",
-        "tags": [
-          "Deprecated",
-          "Referential metadata"
-        ]
-      }
-    },
     "/api/v1/libraries": {
       "get": {
         "description": "The libraries are filtered based on the current user\u0027s permissions",
@@ -4338,438 +4009,11 @@
         ]
       }
     },
-    "/api/v1/page-hashes": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getKnownPageHashes",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "action",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "enum": [
-                  "DELETE_AUTO",
-                  "DELETE_MANUAL",
-                  "IGNORE"
-                ]
-              }
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property(,asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagePageHashKnownDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List known duplicates",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      },
-      "put": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "createOrUpdateKnownPageHash",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PageHashCreationDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Mark duplicate page as known",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
-    "/api/v1/page-hashes/unknown": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getUnknownPageHashes",
-        "parameters": [
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property(,asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagePageHashUnknownDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List unknown duplicates",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
-    "/api/v1/page-hashes/unknown/{pageHash}/thumbnail": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getUnknownPageHashThumbnail",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "pageHash",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "resize",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "image/jpeg": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "summary": "Get unknown duplicate image thumbnail",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
-    "/api/v1/page-hashes/{pageHash}": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getPageHashMatches",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "pageHash",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property(,asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PagePageHashMatchDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List duplicate matches",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
-    "/api/v1/page-hashes/{pageHash}/delete-all": {
-      "post": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "deleteDuplicatePagesByPageHash",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "pageHash",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "description": "Accepted"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Delete all duplicate pages by hash",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
-    "/api/v1/page-hashes/{pageHash}/delete-match": {
-      "post": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "deleteSingleMatchByPageHash",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "pageHash",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PageHashMatchDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Delete specific duplicate page",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
-    "/api/v1/page-hashes/{pageHash}/thumbnail": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getKnownPageHashThumbnail",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "pageHash",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "default": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              },
-              "image/jpeg": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            },
-            "description": "default response"
-          }
-        },
-        "summary": "Get known duplicate image thumbnail",
-        "tags": [
-          "Duplicate Pages"
-        ]
-      }
-    },
     "/api/v1/publishers": {
       "get": {
         "deprecated": true,
-        "description": "Use GET /v2/publishers instead. Deprecated since 1.26.0",
-        "operationId": "getPublishers_1",
+        "description": "Publisher metadata was removed in this fork, so this always returns an empty list.",
+        "operationId": "getPublishers",
         "parameters": [
           {
             "in": "query",
@@ -5789,7 +5033,7 @@
     },
     "/api/v1/releases": {
       "get": {
-        "description": "Required role: **ADMIN**",
+        "description": "Always returns an empty list in this fork.\n\nRequired role: **ADMIN**",
         "operationId": "getReleases",
         "responses": {
           "200": {
@@ -5893,28 +5137,6 @@
           },
           {
             "in": "query",
-            "name": "publisher",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
-            "name": "language",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "genre",
             "required": false,
             "schema": {
@@ -5937,17 +5159,6 @@
           },
           {
             "in": "query",
-            "name": "age_rating",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "release_year",
             "required": false,
             "schema": {
@@ -5959,26 +5170,7 @@
           },
           {
             "in": "query",
-            "name": "sharing_label",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "deleted",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "complete",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -6147,28 +5339,6 @@
           },
           {
             "in": "query",
-            "name": "publisher",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
-            "name": "language",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "genre",
             "required": false,
             "schema": {
@@ -6191,17 +5361,6 @@
           },
           {
             "in": "query",
-            "name": "age_rating",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "release_year",
             "required": false,
             "schema": {
@@ -6213,26 +5372,7 @@
           },
           {
             "in": "query",
-            "name": "sharing_label",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          },
-          {
-            "in": "query",
             "name": "deleted",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "in": "query",
-            "name": "complete",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -7525,6 +6665,56 @@
         ]
       }
     },
+    "/api/v1/server/optimize-and-restart": {
+      "post": {
+        "description": "Required role: **ADMIN**",
+        "operationId": "optimizeAndRestart",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Optimize the databases (VACUUM) and restart the server",
+        "tags": [
+          "Management"
+        ]
+      }
+    },
+    "/api/v1/server/restart": {
+      "post": {
+        "description": "Required role: **ADMIN**",
+        "operationId": "restart",
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Restart the server",
+        "tags": [
+          "Management"
+        ]
+      }
+    },
     "/api/v1/settings": {
       "get": {
         "operationId": "getServerSettings",
@@ -7589,43 +6779,16 @@
         ]
       }
     },
-    "/api/v1/sharing-labels": {
+    "/api/v1/settings/branding": {
       "get": {
-        "deprecated": true,
-        "description": "Use GET /v2/sharing-labels instead. Deprecated since 1.26.0",
-        "operationId": "getSharingLabels_1",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "description": "Retrieve the site name and whether a custom logo is available. Accessible without authentication.",
+        "operationId": "getBranding",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  },
-                  "uniqueItems": true
+                  "$ref": "#/components/schemas/BrandingDto"
                 }
               }
             },
@@ -7642,10 +6805,112 @@
             "description": "Bad Request"
           }
         },
-        "summary": "List sharing labels",
+        "summary": "Retrieve branding information",
         "tags": [
-          "Deprecated",
-          "Referential metadata"
+          "Server settings"
+        ]
+      }
+    },
+    "/api/v1/settings/logo": {
+      "delete": {
+        "description": "Delete the currently uploaded logo image and fall back to the default logo\n\nRequired role: **ADMIN**",
+        "operationId": "deleteLogo",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Delete logo image",
+        "tags": [
+          "Server settings"
+        ]
+      },
+      "get": {
+        "description": "Get the currently uploaded logo image",
+        "operationId": "getLogoImage",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Get logo image",
+        "tags": [
+          "Server settings"
+        ]
+      },
+      "post": {
+        "description": "Upload a 512x512 PNG logo image\n\nRequired role: **ADMIN**",
+        "operationId": "uploadLogo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Upload logo image",
+        "tags": [
+          "Server settings"
         ]
       }
     },
@@ -7901,233 +7166,6 @@
         "summary": "Clear task queue",
         "tags": [
           "Tasks"
-        ]
-      }
-    },
-    "/api/v1/transient-books": {
-      "post": {
-        "description": "Scan provided folder for transient books.\n\nRequired role: **ADMIN**",
-        "operationId": "scanTransientBooks",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScanRequestDto"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/TransientBookDto"
-                  }
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Scan folder for transient books",
-        "tags": [
-          "Import"
-        ]
-      }
-    },
-    "/api/v1/transient-books/{id}/analyze": {
-      "post": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "analyzeTransientBook",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TransientBookDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Analyze transient book",
-        "tags": [
-          "Import"
-        ]
-      }
-    },
-    "/api/v1/transient-books/{id}/pages/{pageNumber}": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getPageByTransientBookId",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "pageNumber",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "type": "string",
-                  "format": "byte"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "type": "string",
-                  "format": "byte"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Get transient book page",
-        "tags": [
-          "Import"
-        ]
-      }
-    },
-    "/api/v2/age-ratings": {
-      "get": {
-        "description": "Can be filtered by various criteria",
-        "operationId": "getAgeRatings",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageInteger"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List age ratings",
-        "tags": [
-          "Referential metadata"
         ]
       }
     },
@@ -8571,186 +7609,6 @@
         ]
       }
     },
-    "/api/v2/languages": {
-      "get": {
-        "description": "Can be filtered by various criteria",
-        "operationId": "getLanguages",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageString"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List languages",
-        "tags": [
-          "Referential metadata"
-        ]
-      }
-    },
-    "/api/v2/publishers": {
-      "get": {
-        "description": "Can be filtered by various criteria",
-        "operationId": "getPublishers",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageString"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List publishers",
-        "tags": [
-          "Referential metadata"
-        ]
-      }
-    },
     "/api/v2/series/release-years": {
       "get": {
         "description": "Can be filtered by various criteria",
@@ -8915,96 +7773,6 @@
         "summary": "Update series read progress (Mihon)",
         "tags": [
           "Mihon"
-        ]
-      }
-    },
-    "/api/v2/sharing-labels": {
-      "get": {
-        "description": "Can be filtered by various criteria",
-        "operationId": "getSharingLabels",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "search",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "library_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "collection_id",
-            "required": false,
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "uniqueItems": true
-            }
-          },
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageString"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "List sharing labels",
-        "tags": [
-          "Referential metadata"
         ]
       }
     },
@@ -9210,77 +7978,6 @@
         ]
       }
     },
-    "/api/v2/users/authentication-activity": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getAuthenticationActivity",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer",
-              "default": 0
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer",
-              "default": 20
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageAuthenticationActivityDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Retrieve authentication activity",
-        "tags": [
-          "Users"
-        ]
-      }
-    },
     "/api/v2/users/me": {
       "get": {
         "operationId": "getCurrentUser",
@@ -9429,76 +8126,6 @@
         ]
       }
     },
-    "/api/v2/users/me/authentication-activity": {
-      "get": {
-        "operationId": "getAuthenticationActivityForCurrentUser",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "unpaged",
-            "required": false,
-            "schema": {
-              "type": "boolean"
-            }
-          },
-          {
-            "description": "Zero-based page index (0..N)",
-            "in": "query",
-            "name": "page",
-            "schema": {
-              "type": "integer",
-              "default": 0
-            }
-          },
-          {
-            "description": "The size of the page to be returned",
-            "in": "query",
-            "name": "size",
-            "schema": {
-              "type": "integer",
-              "default": 20
-            }
-          },
-          {
-            "description": "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
-            "in": "query",
-            "name": "sort",
-            "schema": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PageAuthenticationActivityDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Retrieve authentication activity for the current user",
-        "tags": [
-          "Current user"
-        ]
-      }
-    },
     "/api/v2/users/me/password": {
       "patch": {
         "operationId": "updatePasswordForCurrentUser",
@@ -9530,6 +8157,52 @@
         "summary": "Update current user\u0027s password",
         "tags": [
           "Current user"
+        ]
+      }
+    },
+    "/api/v2/users/recent-reads": {
+      "get": {
+        "description": "Required role: **ADMIN**",
+        "operationId": "getRecentReads",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecentReadDto"
+                  }
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "summary": "Retrieve the most recently read books across all users",
+        "tags": [
+          "Users"
         ]
       }
     },
@@ -9606,56 +8279,6 @@
           }
         },
         "summary": "Update user",
-        "tags": [
-          "Users"
-        ]
-      }
-    },
-    "/api/v2/users/{id}/authentication-activity/latest": {
-      "get": {
-        "description": "Required role: **ADMIN**",
-        "operationId": "getLatestAuthenticationActivityByUserId",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "apikey_id",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuthenticationActivityDto"
-                }
-              }
-            },
-            "description": "OK"
-          },
-          "400": {
-            "content": {
-              "*/*": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request"
-          }
-        },
-        "summary": "Retrieve latest authentication activity for a user",
         "tags": [
           "Users"
         ]
@@ -10059,79 +8682,6 @@
   },
   "components": {
     "schemas": {
-      "AgeRestrictionDto": {
-        "type": "object",
-        "properties": {
-          "age": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "restriction": {
-            "type": "string",
-            "enum": [
-              "ALLOW_ONLY",
-              "EXCLUDE"
-            ]
-          }
-        },
-        "required": [
-          "age",
-          "restriction"
-        ]
-      },
-      "AgeRestrictionUpdateDto": {
-        "type": "object",
-        "properties": {
-          "age": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "restriction": {
-            "type": "string",
-            "enum": [
-              "ALLOW_ONLY",
-              "EXCLUDE",
-              "NONE"
-            ]
-          }
-        },
-        "required": [
-          "age",
-          "restriction"
-        ]
-      },
-      "AlternateTitleDto": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "label",
-          "title"
-        ]
-      },
-      "AlternateTitleUpdateDto": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string",
-            "minLength": 1
-          },
-          "title": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        "required": [
-          "label",
-          "title"
-        ]
-      },
       "ApiKeyDto": {
         "type": "object",
         "properties": {
@@ -10175,46 +8725,6 @@
         },
         "required": [
           "comment"
-        ]
-      },
-      "AuthenticationActivityDto": {
-        "type": "object",
-        "properties": {
-          "apiKeyComment": {
-            "type": "string"
-          },
-          "apiKeyId": {
-            "type": "string"
-          },
-          "dateTime": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "email": {
-            "type": "string"
-          },
-          "error": {
-            "type": "string"
-          },
-          "ip": {
-            "type": "string"
-          },
-          "source": {
-            "type": "string"
-          },
-          "success": {
-            "type": "boolean"
-          },
-          "userAgent": {
-            "type": "string"
-          },
-          "userId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "dateTime",
-          "success"
         ]
       },
       "AuthorDto": {
@@ -10298,6 +8808,9 @@
           "seriesId": {
             "type": "string"
           },
+          "seriesStatus": {
+            "type": "string"
+          },
           "seriesTitle": {
             "type": "string"
           },
@@ -10326,54 +8839,11 @@
           "number",
           "oneshot",
           "seriesId",
+          "seriesStatus",
           "seriesTitle",
           "size",
           "sizeBytes",
           "url"
-        ]
-      },
-      "BookImportBatchDto": {
-        "type": "object",
-        "properties": {
-          "books": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/BookImportDto"
-            }
-          },
-          "copyMode": {
-            "type": "string",
-            "enum": [
-              "MOVE",
-              "COPY",
-              "HARDLINK"
-            ]
-          }
-        },
-        "required": [
-          "books",
-          "copyMode"
-        ]
-      },
-      "BookImportDto": {
-        "type": "object",
-        "properties": {
-          "destinationName": {
-            "type": "string"
-          },
-          "seriesId": {
-            "type": "string"
-          },
-          "sourceFile": {
-            "type": "string"
-          },
-          "upgradeBookId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "seriesId",
-          "sourceFile"
         ]
       },
       "BookMetadataAggregationDto": {
@@ -10630,6 +9100,20 @@
           }
         }
       },
+      "BrandingDto": {
+        "type": "object",
+        "properties": {
+          "logoAvailable": {
+            "type": "boolean"
+          },
+          "siteName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "logoAvailable"
+        ]
+      },
       "ClaimStatus": {
         "type": "object",
         "properties": {
@@ -10693,6 +9177,9 @@
           "ordered": {
             "type": "boolean"
           },
+          "public": {
+            "type": "boolean"
+          },
           "seriesIds": {
             "type": "array",
             "items": {
@@ -10704,6 +9191,7 @@
         "required": [
           "name",
           "ordered",
+          "public",
           "seriesIds"
         ]
       },
@@ -10730,6 +9218,9 @@
           "ordered": {
             "type": "boolean"
           },
+          "public": {
+            "type": "boolean"
+          },
           "seriesIds": {
             "type": "array",
             "items": {
@@ -10744,6 +9235,7 @@
           "lastModifiedDate",
           "name",
           "ordered",
+          "public",
           "seriesIds"
         ]
       },
@@ -10754,6 +9246,9 @@
             "type": "string"
           },
           "ordered": {
+            "type": "boolean"
+          },
+          "public": {
             "type": "boolean"
           },
           "seriesIds": {
@@ -10817,39 +9312,6 @@
         "required": [
           "count",
           "group"
-        ]
-      },
-      "HistoricalEventDto": {
-        "type": "object",
-        "properties": {
-          "bookId": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "properties": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "seriesId": {
-            "type": "string"
-          },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "type": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "properties",
-          "timestamp",
-          "type"
         ]
       },
       "ItemAuthorDto": {
@@ -11040,9 +9502,6 @@
           "hashKoreader": {
             "type": "boolean"
           },
-          "hashPages": {
-            "type": "boolean"
-          },
           "importBarcodeIsbn": {
             "type": "boolean"
           },
@@ -11136,7 +9595,6 @@
           "emptyTrashAfterScan",
           "hashFiles",
           "hashKoreader",
-          "hashPages",
           "importBarcodeIsbn",
           "importComicInfoBook",
           "importComicInfoCollection",
@@ -11176,9 +9634,6 @@
             "type": "boolean"
           },
           "hashKoreader": {
-            "type": "boolean"
-          },
-          "hashPages": {
             "type": "boolean"
           },
           "id": {
@@ -11278,7 +9733,6 @@
           "emptyTrashAfterScan",
           "hashFiles",
           "hashKoreader",
-          "hashPages",
           "id",
           "importBarcodeIsbn",
           "importComicInfoBook",
@@ -11321,9 +9775,6 @@
             "type": "boolean"
           },
           "hashKoreader": {
-            "type": "boolean"
-          },
-          "hashPages": {
             "type": "boolean"
           },
           "importBarcodeIsbn": {
@@ -11557,52 +10008,6 @@
           "registrationId"
         ]
       },
-      "PageAuthenticationActivityDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AuthenticationActivityDto"
-            }
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "numberOfElements": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageable": {
-            "$ref": "#/components/schemas/PageableObject"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "PageAuthorDto": {
         "type": "object",
         "properties": {
@@ -11776,359 +10181,6 @@
           "number",
           "size"
         ]
-      },
-      "PageHashCreationDto": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "DELETE_AUTO",
-              "DELETE_MANUAL",
-              "IGNORE"
-            ]
-          },
-          "hash": {
-            "type": "string",
-            "minLength": 1
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "required": [
-          "action",
-          "hash"
-        ]
-      },
-      "PageHashKnownDto": {
-        "type": "object",
-        "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "DELETE_AUTO",
-              "DELETE_MANUAL",
-              "IGNORE"
-            ]
-          },
-          "created": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "deleteCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "hash": {
-            "type": "string"
-          },
-          "lastModified": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "matchCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "required": [
-          "action",
-          "created",
-          "deleteCount",
-          "hash",
-          "lastModified",
-          "matchCount"
-        ]
-      },
-      "PageHashMatchDto": {
-        "type": "object",
-        "properties": {
-          "bookId": {
-            "type": "string"
-          },
-          "fileName": {
-            "type": "string"
-          },
-          "fileSize": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "mediaType": {
-            "type": "string"
-          },
-          "pageNumber": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "url": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "bookId",
-          "fileName",
-          "fileSize",
-          "mediaType",
-          "pageNumber",
-          "url"
-        ]
-      },
-      "PageHashUnknownDto": {
-        "type": "object",
-        "properties": {
-          "hash": {
-            "type": "string"
-          },
-          "matchCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int64"
-          }
-        },
-        "required": [
-          "hash",
-          "matchCount"
-        ]
-      },
-      "PageHistoricalEventDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HistoricalEventDto"
-            }
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "numberOfElements": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageable": {
-            "$ref": "#/components/schemas/PageableObject"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PageInteger": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "numberOfElements": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageable": {
-            "$ref": "#/components/schemas/PageableObject"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PagePageHashKnownDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PageHashKnownDto"
-            }
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "numberOfElements": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageable": {
-            "$ref": "#/components/schemas/PageableObject"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PagePageHashMatchDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PageHashMatchDto"
-            }
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "numberOfElements": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageable": {
-            "$ref": "#/components/schemas/PageableObject"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PagePageHashUnknownDto": {
-        "type": "object",
-        "properties": {
-          "content": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PageHashUnknownDto"
-            }
-          },
-          "empty": {
-            "type": "boolean"
-          },
-          "first": {
-            "type": "boolean"
-          },
-          "last": {
-            "type": "boolean"
-          },
-          "number": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "numberOfElements": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageable": {
-            "$ref": "#/components/schemas/PageableObject"
-          },
-          "size": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "sort": {
-            "$ref": "#/components/schemas/SortObject"
-          },
-          "totalElements": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
       },
       "PageReadListDto": {
         "type": "object",
@@ -12792,6 +10844,55 @@
           }
         }
       },
+      "RecentReadDto": {
+        "type": "object",
+        "properties": {
+          "bookId": {
+            "type": "string"
+          },
+          "bookTitle": {
+            "type": "string"
+          },
+          "completed": {
+            "type": "boolean"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pagesCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "readDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seriesId": {
+            "type": "string"
+          },
+          "seriesTitle": {
+            "type": "string"
+          },
+          "userEmail": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookId",
+          "bookTitle",
+          "completed",
+          "page",
+          "readDate",
+          "seriesId",
+          "seriesTitle",
+          "userEmail",
+          "userId"
+        ]
+      },
       "ReleaseDto": {
         "type": "object",
         "properties": {
@@ -12822,27 +10923,6 @@
           "releaseDate",
           "url",
           "version"
-        ]
-      },
-      "ScanRequestDto": {
-        "type": "object",
-        "properties": {
-          "path": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "path"
-        ]
-      },
-      "SearchConditionAgeRating": {
-        "properties": {
-          "ageRating": {
-            "$ref": "#/components/schemas/SearchOperatorNumericNullableInteger"
-          }
-        },
-        "required": [
-          "ageRating"
         ]
       },
       "SearchConditionAllOfBook": {
@@ -12972,16 +11052,6 @@
           "collectionId"
         ]
       },
-      "SearchConditionComplete": {
-        "properties": {
-          "complete": {
-            "$ref": "#/components/schemas/SearchOperatorBoolean"
-          }
-        },
-        "required": [
-          "complete"
-        ]
-      },
       "SearchConditionDeleted": {
         "properties": {
           "deleted": {
@@ -13000,16 +11070,6 @@
         },
         "required": [
           "genre"
-        ]
-      },
-      "SearchConditionLanguage": {
-        "properties": {
-          "language": {
-            "$ref": "#/components/schemas/SearchOperatorEqualityString"
-          }
-        },
-        "required": [
-          "language"
         ]
       },
       "SearchConditionLibraryId": {
@@ -13082,16 +11142,6 @@
           "poster"
         ]
       },
-      "SearchConditionPublisher": {
-        "properties": {
-          "publisher": {
-            "$ref": "#/components/schemas/SearchOperatorEqualityString"
-          }
-        },
-        "required": [
-          "publisher"
-        ]
-      },
       "SearchConditionReadListId": {
         "properties": {
           "readListId": {
@@ -13140,9 +11190,6 @@
             "$ref": "#/components/schemas/SearchConditionDeleted"
           },
           {
-            "$ref": "#/components/schemas/SearchConditionComplete"
-          },
-          {
             "$ref": "#/components/schemas/SearchConditionOneShot"
           },
           {
@@ -13158,19 +11205,7 @@
             "$ref": "#/components/schemas/SearchConditionTag"
           },
           {
-            "$ref": "#/components/schemas/SearchConditionSharingLabel"
-          },
-          {
-            "$ref": "#/components/schemas/SearchConditionPublisher"
-          },
-          {
-            "$ref": "#/components/schemas/SearchConditionLanguage"
-          },
-          {
             "$ref": "#/components/schemas/SearchConditionGenre"
-          },
-          {
-            "$ref": "#/components/schemas/SearchConditionAgeRating"
           },
           {
             "$ref": "#/components/schemas/SearchConditionReadStatus"
@@ -13204,16 +11239,6 @@
         },
         "required": [
           "seriesStatus"
-        ]
-      },
-      "SearchConditionSharingLabel": {
-        "properties": {
-          "sharingLabel": {
-            "$ref": "#/components/schemas/SearchOperatorEqualityNullableString"
-          }
-        },
-        "required": [
-          "sharingLabel"
         ]
       },
       "SearchConditionTag": {
@@ -13663,9 +11688,6 @@
       "SearchOperatorIsNotNullT": {
         "allOf": [
           {
-            "$ref": "#/components/schemas/SearchOperatorNumericNullableInteger"
-          },
-          {
             "$ref": "#/components/schemas/SearchOperatorEqualityNullableString"
           }
         ]
@@ -13679,9 +11701,6 @@
       },
       "SearchOperatorIsNullT": {
         "allOf": [
-          {
-            "$ref": "#/components/schemas/SearchOperatorNumericNullableInteger"
-          },
           {
             "$ref": "#/components/schemas/SearchOperatorEqualityNullableString"
           }
@@ -13700,47 +11719,6 @@
         },
         "required": [
           "value"
-        ]
-      },
-      "SearchOperatorNumericNullableInteger": {
-        "discriminator": {
-          "mapping": {
-            "greaterThan": "#/components/schemas/SearchOperatorGreaterThan",
-            "is": "#/components/schemas/SearchOperatorIs",
-            "isNot": "#/components/schemas/SearchOperatorIsNot",
-            "isNotNull": "#/components/schemas/SearchOperatorIsNotNullT",
-            "isNull": "#/components/schemas/SearchOperatorIsNullT",
-            "lessThan": "#/components/schemas/SearchOperatorLessThan"
-          },
-          "propertyName": "operator"
-        },
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/SearchOperatorGreaterThan"
-          },
-          {
-            "$ref": "#/components/schemas/SearchOperatorLessThan"
-          },
-          {
-            "$ref": "#/components/schemas/SearchOperatorIsNullT"
-          },
-          {
-            "$ref": "#/components/schemas/SearchOperatorIsNotNullT"
-          },
-          {
-            "$ref": "#/components/schemas/SearchOperatorIs"
-          },
-          {
-            "$ref": "#/components/schemas/SearchOperatorIsNot"
-          }
-        ],
-        "properties": {
-          "operator": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "operator"
         ]
       },
       "SearchOperatorNumericTFloat": {
@@ -13909,15 +11887,6 @@
           "ageRatingLock": {
             "type": "boolean"
           },
-          "alternateTitles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AlternateTitleDto"
-            }
-          },
-          "alternateTitlesLock": {
-            "type": "boolean"
-          },
           "created": {
             "type": "string",
             "format": "date-time"
@@ -13942,15 +11911,6 @@
             "type": "string",
             "format": "date-time"
           },
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WebLinkDto"
-            }
-          },
-          "linksLock": {
-            "type": "boolean"
-          },
           "publisher": {
             "type": "string"
           },
@@ -13961,16 +11921,6 @@
             "type": "string"
           },
           "readingDirectionLock": {
-            "type": "boolean"
-          },
-          "sharingLabels": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "sharingLabelsLock": {
             "type": "boolean"
           },
           "status": {
@@ -14006,33 +11956,20 @@
           },
           "titleSortLock": {
             "type": "boolean"
-          },
-          "totalBookCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalBookCountLock": {
-            "type": "boolean"
           }
         },
         "required": [
           "ageRatingLock",
-          "alternateTitles",
-          "alternateTitlesLock",
           "created",
           "genres",
           "genresLock",
           "language",
           "languageLock",
           "lastModified",
-          "links",
-          "linksLock",
           "publisher",
           "publisherLock",
           "readingDirection",
           "readingDirectionLock",
-          "sharingLabels",
-          "sharingLabelsLock",
           "status",
           "statusLock",
           "summary",
@@ -14042,30 +11979,13 @@
           "title",
           "titleLock",
           "titleSort",
-          "titleSortLock",
-          "totalBookCountLock"
+          "titleSortLock"
         ]
       },
       "SeriesMetadataUpdateDto": {
         "type": "object",
         "description": "Metadata fields to update. Set a field to null to unset the metadata. You can omit fields you don\u0027t want to update.",
         "properties": {
-          "ageRating": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "ageRatingLock": {
-            "type": "boolean"
-          },
-          "alternateTitles": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AlternateTitleUpdateDto"
-            }
-          },
-          "alternateTitlesLock": {
-            "type": "boolean"
-          },
           "genres": {
             "type": "array",
             "items": {
@@ -14074,27 +11994,6 @@
             "uniqueItems": true
           },
           "genresLock": {
-            "type": "boolean"
-          },
-          "language": {
-            "type": "string"
-          },
-          "languageLock": {
-            "type": "boolean"
-          },
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/WebLinkUpdateDto"
-            }
-          },
-          "linksLock": {
-            "type": "boolean"
-          },
-          "publisher": {
-            "type": "string"
-          },
-          "publisherLock": {
             "type": "boolean"
           },
           "readingDirection": {
@@ -14107,16 +12006,6 @@
             ]
           },
           "readingDirectionLock": {
-            "type": "boolean"
-          },
-          "sharingLabels": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "sharingLabelsLock": {
             "type": "boolean"
           },
           "status": {
@@ -14157,13 +12046,6 @@
             "type": "string"
           },
           "titleSortLock": {
-            "type": "boolean"
-          },
-          "totalBookCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalBookCountLock": {
             "type": "boolean"
           }
         }
@@ -14229,6 +12111,9 @@
           "koboProxy": {
             "type": "boolean"
           },
+          "logoImage": {
+            "type": "string"
+          },
           "maxUploadFileSizeBytes": {
             "type": "integer",
             "format": "int64"
@@ -14246,6 +12131,9 @@
           "serverPort": {
             "$ref": "#/components/schemas/SettingMultiSourceInteger"
           },
+          "siteName": {
+            "type": "string"
+          },
           "taskPoolSize": {
             "type": "integer",
             "format": "int32"
@@ -14258,6 +12146,9 @@
               "LARGE",
               "XLARGE"
             ]
+          },
+          "webdavEnabled": {
+            "type": "boolean"
           }
         }
       },
@@ -14303,6 +12194,9 @@
             "format": "int32",
             "maximum": 65535
           },
+          "siteName": {
+            "type": "string"
+          },
           "taskPoolSize": {
             "type": "integer",
             "format": "int32"
@@ -14315,6 +12209,9 @@
               "LARGE",
               "XLARGE"
             ]
+          },
+          "webdavEnabled": {
+            "type": "boolean"
           }
         }
       },
@@ -14627,94 +12524,11 @@
           "width"
         ]
       },
-      "TransientBookDto": {
-        "type": "object",
-        "properties": {
-          "comment": {
-            "type": "string"
-          },
-          "fileLastModified": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "files": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "id": {
-            "type": "string"
-          },
-          "mediaType": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "number": {
-            "type": "number",
-            "format": "float"
-          },
-          "pages": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PageDto"
-            }
-          },
-          "seriesId": {
-            "type": "string"
-          },
-          "size": {
-            "type": "string"
-          },
-          "sizeBytes": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "status": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "comment",
-          "fileLastModified",
-          "files",
-          "id",
-          "mediaType",
-          "name",
-          "pages",
-          "size",
-          "sizeBytes",
-          "status",
-          "url"
-        ]
-      },
       "UserCreationDto": {
         "type": "object",
         "properties": {
-          "ageRestriction": {
-            "$ref": "#/components/schemas/AgeRestrictionUpdateDto"
-          },
           "email": {
             "type": "string"
-          },
-          "labelsAllow": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "labelsExclude": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
           },
           "password": {
             "type": "string",
@@ -14739,28 +12553,15 @@
       "UserDto": {
         "type": "object",
         "properties": {
-          "ageRestriction": {
-            "$ref": "#/components/schemas/AgeRestrictionDto"
-          },
           "email": {
             "type": "string"
           },
           "id": {
             "type": "string"
           },
-          "labelsAllow": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "labelsExclude": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
+          "lastLoginDate": {
+            "type": "string",
+            "format": "date-time"
           },
           "roles": {
             "type": "array",
@@ -14783,8 +12584,6 @@
         "required": [
           "email",
           "id",
-          "labelsAllow",
-          "labelsExclude",
           "roles",
           "sharedAllLibraries",
           "sharedLibrariesIds"
@@ -14793,23 +12592,6 @@
       "UserUpdateDto": {
         "type": "object",
         "properties": {
-          "ageRestriction": {
-            "$ref": "#/components/schemas/AgeRestrictionUpdateDto"
-          },
-          "labelsAllow": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
-          "labelsExclude": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "uniqueItems": true
-          },
           "roles": {
             "type": "array",
             "items": {
@@ -15206,8 +12988,6 @@
         "Books",
         "Book Pages",
         "Book Poster",
-        "Import",
-        "Duplicate Pages",
         "WebPub Manifest",
         "Fonts"
       ]
@@ -15251,7 +13031,6 @@
         "Claim",
         "Server settings",
         "Tasks",
-        "History",
         "File system",
         "Releases",
         "Announcements",

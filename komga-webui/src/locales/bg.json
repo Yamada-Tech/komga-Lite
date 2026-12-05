@@ -998,6 +998,8 @@
     "label_kepubify_path": "Път към kepubify",
     "label_kobo_port": "Kobo Sync външен порт",
     "label_kobo_proxy": "Прокси Kobo Sync заявки към Kobo Store",
+    "label_webdav_enabled": "Enable read-only WebDAV endpoint (/webdav)",
+    "hint_webdav_enabled": "Applies immediately, no restart required.",
     "label_rememberme_duration": "Запомни ме за период (в дни)",
     "label_server_context_path": "Базов URL",
     "label_server_port": "Прот на сървъра",

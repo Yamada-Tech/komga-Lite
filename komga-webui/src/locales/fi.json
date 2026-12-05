@@ -999,6 +999,8 @@
     "label_kepubify_path": "Kepubifyn polku",
     "label_kobo_port": "Kobo Syncin ulkoinen portti",
     "label_kobo_proxy": "Lähetä Kobo Syncin pyynnöt välityspalvelimen yli Kobo Storeen",
+    "label_webdav_enabled": "Ota käyttöön vain luku -WebDAV-päätepiste (/webdav)",
+    "hint_webdav_enabled": "Tulee voimaan heti, ei vaadi uudelleenkäynnistystä.",
     "label_rememberme_duration": "Muista minut ajan pituus (päivää)",
     "label_server_context_path": "Perusosoite",
     "label_server_port": "Palvelimen portti",

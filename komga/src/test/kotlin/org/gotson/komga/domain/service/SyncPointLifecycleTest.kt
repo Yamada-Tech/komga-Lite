@@ -2,9 +2,6 @@ package org.gotson.komga.domain.service
 
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.within
-import org.gotson.komga.domain.model.AgeRestriction
-import org.gotson.komga.domain.model.AllowExclude
-import org.gotson.komga.domain.model.ContentRestrictions
 import org.gotson.komga.domain.model.KomgaUser
 import org.gotson.komga.domain.model.Media
 import org.gotson.komga.domain.model.MediaType
@@ -55,11 +52,6 @@ class SyncPointLifecycleTest(
       "user1@example.org",
       "",
       sharedLibrariesIds = setOf(library1.id, library2.id),
-      restrictions =
-        ContentRestrictions(
-          ageRestriction = AgeRestriction(18, AllowExclude.EXCLUDE),
-          labelsExclude = setOf("exclude"),
-        ),
     )
 
   @BeforeAll

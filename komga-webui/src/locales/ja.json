@@ -1011,6 +1011,8 @@
     "label_kepubify_path": "kepubifyへのパス",
     "label_kobo_port": "Kobo sync外部ポート",
     "label_kobo_proxy": "Kobo StoreへのKobo Syncリクエストをプロキシ",
+    "label_webdav_enabled": "読み取り専用 WebDAV エンドポイント (/webdav) を有効化",
+    "hint_webdav_enabled": "再起動不要で即時反映されます。",
     "label_rememberme_duration": "「ログイン状態を保持」の時間 (日)",
     "label_server_context_path": "ベースURL",
     "label_server_port": "サーバーのポート",
