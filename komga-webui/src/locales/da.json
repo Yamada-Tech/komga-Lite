@@ -59,6 +59,9 @@
     "unread": "Ulæst",
     "unsupported": "Ikke understøttet"
   },
+  "item_card": {
+    "ended_label": "Sl."
+  },
   "book_import": {
     "button_browse": "Gennemse",
     "button_import": "Importér",

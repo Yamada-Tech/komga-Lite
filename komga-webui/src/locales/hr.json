@@ -61,6 +61,9 @@
     "unread": "Nepročitano",
     "unsupported": "Nepodržano"
   },
+  "item_card": {
+    "ended_label": "Kraj"
+  },
   "book_import": {
     "button_browse": "Pregledaj",
     "button_import": "Uvezi",

@@ -39,6 +39,9 @@
     "error": "Σφάλμα",
     "unknown": "Προς ανάλυση"
   },
+  "item_card": {
+    "ended_label": "Τ."
+  },
   "book_import": {
     "button_import": "Εισαγωγή",
     "button_scan": "Σάρωση",

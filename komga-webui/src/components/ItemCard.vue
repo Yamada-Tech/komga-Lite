@@ -35,7 +35,7 @@
                :class="$vuetify.rtl ? 'ended-corner-rtl' : undefined"
                :title="$t('enums.series_status.ENDED')"
           >
-            <span class="ended-corner-label">{{ $t('enums.series_status.ENDED') }}</span>
+            <span class="ended-corner-label">{{ $t('item_card.ended_label') }}</span>
           </div>
 
           <!-- Thumbnail overlay -->

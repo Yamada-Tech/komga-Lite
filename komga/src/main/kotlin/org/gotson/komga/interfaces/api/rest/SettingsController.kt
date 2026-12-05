@@ -98,7 +98,8 @@ class SettingsController(
     if (newSettings.isSet("serverPort")) komgaSettingsProvider.serverPort = newSettings.serverPort
     if (newSettings.isSet("serverContextPath")) komgaSettingsProvider.serverContextPath = newSettings.serverContextPath
 
-    newSettings.koboProxy?.let { komgaSettingsProvider.koboProxy = it }
+    // fork divergence: the kobo proxy flag is no longer updatable through the API.
+    // It stays at its default (disabled), and cannot be toggled via PATCH /api/v1/settings.
     if (newSettings.isSet("koboPort")) komgaSettingsProvider.koboPort = newSettings.koboPort
     if (newSettings.isSet("kepubifyPath")) komgaSettingsProvider.kepubifyPath = newSettings.kepubifyPath
     newSettings.nextUiAsDefault?.let { komgaSettingsProvider.nextUiAsDefault = it }

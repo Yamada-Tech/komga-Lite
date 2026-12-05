@@ -59,6 +59,9 @@
     "unread": "Unread",
     "unsupported": "Unsupported"
   },
+  "item_card": {
+    "ended_label": "End"
+  },
   "book_import": {
     "button_browse": "Browse",
     "button_import": "Import",

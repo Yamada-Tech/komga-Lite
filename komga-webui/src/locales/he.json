@@ -46,6 +46,9 @@
     "unread": "לא נקרא",
     "unsupported": "אינו נתמך"
   },
+  "item_card": {
+    "ended_label": "ס."
+  },
   "book_import": {
     "button_browse": "לדפדף",
     "button_import": "ליבא",

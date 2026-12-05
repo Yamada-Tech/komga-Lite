@@ -47,6 +47,9 @@
     "unread": "Chưa đọc",
     "unsupported": "Không được hỗ trợ"
   },
+  "item_card": {
+    "ended_label": "Hết"
+  },
   "book_import": {
     "button_browse": "Duyệt",
     "button_import": "Nhập",

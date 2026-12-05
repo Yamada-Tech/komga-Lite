@@ -61,6 +61,9 @@
     "unread": "Belum dibaca",
     "unsupported": "Tidak didukung"
   },
+  "item_card": {
+    "ended_label": "Tama"
+  },
   "book_import": {
     "button_browse": "Telusuri",
     "button_import": "Impor",

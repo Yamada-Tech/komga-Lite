@@ -40,6 +40,9 @@
     "unknown": "Čaka na analizo",
     "unsupported": "Nepodprto"
   },
+  "item_card": {
+    "ended_label": "Kon."
+  },
   "book_import": {
     "button_browse": "Brskaj",
     "button_import": "Uvozi",

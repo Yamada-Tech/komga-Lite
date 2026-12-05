@@ -61,6 +61,9 @@
     "unread": "Ongelezen",
     "unsupported": "Niet ondersteund"
   },
+  "item_card": {
+    "ended_label": "Klaar"
+  },
   "book_import": {
     "button_browse": "Bladeren",
     "button_import": "Importeren",

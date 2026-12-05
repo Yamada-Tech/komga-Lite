@@ -61,6 +61,9 @@
     "unread": "Non letto",
     "unsupported": "Non supportato"
   },
+  "item_card": {
+    "ended_label": "F."
+  },
   "book_import": {
     "button_browse": "Esplora",
     "button_import": "Importa",

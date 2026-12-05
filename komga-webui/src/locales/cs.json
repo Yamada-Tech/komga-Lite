@@ -61,6 +61,9 @@
     "unread": "Nepřečtené",
     "unsupported": "Nepodporováno"
   },
+  "item_card": {
+    "ended_label": "Kon."
+  },
   "book_import": {
     "button_browse": "Procházet",
     "button_import": "Importovat",

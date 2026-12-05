@@ -61,6 +61,9 @@
     "unread": "Lukematon",
     "unsupported": "Ei tuettu"
   },
+  "item_card": {
+    "ended_label": "L."
+  },
   "book_import": {
     "button_browse": "Selaa",
     "button_import": "Tuo",

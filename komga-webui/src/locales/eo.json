@@ -46,6 +46,9 @@
     "unread": "Ne legita",
     "unsupported": "Ne subtenata"
   },
+  "item_card": {
+    "ended_label": "F."
+  },
   "book_import": {
     "button_browse": "Foliumi",
     "button_import": "Enporti",

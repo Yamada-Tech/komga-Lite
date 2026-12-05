@@ -59,7 +59,8 @@ private class PropfindEntry(
  * Read-only WebDAV endpoint exposing the Komga libraries as a virtual tree:
  * `/webdav/<Library>/<Series>/<File>`, one-shot books being listed directly under their library root.
  *
- * Supported methods: OPTIONS, PROPFIND (Depth 0/1), GET, HEAD. Any other method returns 405.
+ * Supported methods: OPTIONS, PROPFIND (Depth 0/1/infinity), GET, HEAD with `If-None-Match`/304 and
+ * `Range` support (206/416). Any other method returns 405.
  * Access control mirrors the REST API: library sharing ([KomgaUser.canAccessLibrary]), content restrictions
  * ([ContentRestrictionChecker]) and the `FILE_DOWNLOAD` role for file retrieval.
  */
@@ -107,11 +108,38 @@ class WebDavServlet(
     val user = getCurrentUser() ?: return sendForbidden(response)
     val node = resolveNode(request, user) ?: return sendNotFound(response)
     val depth = parseDepth(request)
+    // depth header parsing: "0" -> 0, "infinity" -> MAX_DEPTH, numeric -> min(it, MAX_DEPTH), missing/invalid -> 1
     val selfHref = selfHref(request, node)
     val entries = mutableListOf(entryFor(selfHref, node))
-    if (depth > 0 && node is WebDavDir) {
+    if (node is WebDavDir && depth > 0) {
       val base = selfHref.trimEnd('/')
-      node.children().forEach { entries.add(entryFor("$base/${it.name.percentEncode()}", it)) }
+      // breadth-first traversal with a per-node path prefix: each pending entry carries
+      // the accumulated path of its parent directories (library -> series -> file), so
+      // a file under a series dir inherits the series segment (e.g. /webdav/lib1/Series%20A/vol1.cbz)
+      // and no extra slash accumulates because directories append a plain segment, not a slash
+      val pending = mutableListOf<Pair<WebDavNode, String>>()
+      node.children().forEach { pending.add(it to base) }
+      repeat(depth) {
+        val current = pending.toList()
+        current.forEach { pair ->
+          val entry = pair.first
+          val path = pair.second
+          // directory entries keep the trailing slash form, files get a plain path
+          val href = if (entry is WebDavDir) "$path/${entry.name.percentEncode()}/" else "$path/${entry.name.percentEncode()}"
+          entries.add(entryFor(href, entry))
+        }
+        pending.clear()
+        // only directories are expanded further; files are terminal nodes
+        val dirs =
+          current.filter { pair -> pair.first is WebDavDir }
+        dirs.forEach { pair ->
+          val dir = pair.first as WebDavDir
+          val path = pair.second
+          val dirPath = "$path/${dir.name.percentEncode()}"
+          dir.children().forEach { pending.add(it to dirPath) }
+        }
+        if (pending.isEmpty()) return@repeat
+      }
     }
     response.status = MULTI_STATUS
     response.contentType = "application/xml;charset=UTF-8"
@@ -156,7 +184,14 @@ class WebDavServlet(
 
     response.setHeader("Accept-Ranges", "bytes")
     response.setHeader("Last-Modified", httpDate(LocalDateTime.ofInstant(attrs.lastModifiedTime().toInstant(), ZoneOffset.UTC)))
-    response.setHeader("ETag", "\"${file.book.id}-$size\"")
+    val etag = "\"${file.book.id}-$size\""
+    response.setHeader("ETag", etag)
+
+    if (etagMatchesIfNoneMatch(request, etag)) {
+      response.status = HttpServletResponse.SC_NOT_MODIFIED
+      response.setContentLengthLong(size)
+      return
+    }
 
     var start = 0L
     var end = size - 1
@@ -218,7 +253,26 @@ class WebDavServlet(
     }
   }
 
-  private fun parseDepth(request: HttpServletRequest): Int = if (request.getHeader("Depth") == "0") 0 else 1
+  private fun etagMatchesIfNoneMatch(
+    request: HttpServletRequest,
+    etag: String,
+  ): Boolean {
+    val header = request.getHeader("If-None-Match") ?: return false
+    return header
+      .split(',')
+      .any { it.trim() == etag }
+  }
+
+  private fun parseDepth(request: HttpServletRequest): Int {
+    val header = request.getHeader("Depth") ?: return 1
+    return when {
+      header == "0" -> 0
+      header == "infinity" -> MAX_DEPTH
+      else -> header.toIntOrNull()?.let { minOf(it, MAX_DEPTH) } ?: 1
+    }
+  }
+
+  // unused helper removed: the queue-based breadth traversal in handlePropfind no longer needs it
 
   private fun resolveNode(
     request: HttpServletRequest,
@@ -459,6 +513,8 @@ class WebDavServlet(
     private const val MULTI_STATUS = 207
     private const val BUFFER_SIZE = 8192
     private const val ROOT_NAME = "webdav"
+    // PROPFIND enumeration depth cap: keeps recursive listing bounded (virtual tree is library -> series -> book)
+    private const val MAX_DEPTH = 3
     private val RFC_1123: DateTimeFormatter = DateTimeFormatter.RFC_1123_DATE_TIME
     private val ISO_8601: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'")
   }

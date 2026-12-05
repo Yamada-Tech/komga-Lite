@@ -61,6 +61,9 @@
     "unread": "Непрочитана",
     "unsupported": "Не підтримується"
   },
+  "item_card": {
+    "ended_label": "Закін."
+  },
   "book_import": {
     "button_browse": "Відкрити",
     "button_import": "Імпортувати",

@@ -52,6 +52,9 @@
     "unread": "Per llegir",
     "unsupported": "No admès"
   },
+  "item_card": {
+    "ended_label": "Fi."
+  },
   "book_import": {
     "button_browse": "Navega",
     "button_import": "Importa",

@@ -59,6 +59,9 @@
     "unread": "未読",
     "unsupported": "非対応"
   },
+  "item_card": {
+    "ended_label": "完"
+  },
   "book_import": {
     "button_browse": "参照",
     "button_import": "インポート",

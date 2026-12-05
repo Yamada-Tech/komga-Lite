@@ -52,6 +52,9 @@
     "unread": "Ulest",
     "unsupported": "Ustøttet"
   },
+  "item_card": {
+    "ended_label": "Sl."
+  },
   "book_import": {
     "button_browse": "Utforsk",
     "button_import": "Importer",

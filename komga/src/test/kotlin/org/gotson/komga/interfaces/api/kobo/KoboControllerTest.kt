@@ -124,6 +124,7 @@ class KoboControllerTest(
 
   @Test
   fun `given kobo proxy is enabled when requesting book cover for non-existent book then redirect response is returned`() {
+    // the DB flag can still be flipped manually, the API no longer allows toggling it
     komgaSettingsProvider.koboProxy = true
 
     try {

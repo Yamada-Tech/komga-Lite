@@ -47,6 +47,9 @@
     "unread": "خوانده نشده",
     "unsupported": "پشتیبانی نشده"
   },
+  "item_card": {
+    "ended_label": "تق"
+  },
   "book_import": {
     "button_browse": "جستجو",
     "button_import": "وارد کردن اطلاعات",

@@ -61,6 +61,9 @@
     "unread": "未讀",
     "unsupported": "不支援"
   },
+  "item_card": {
+    "ended_label": "完"
+  },
   "book_import": {
     "button_browse": "瀏覽",
     "button_import": "匯入",

@@ -61,6 +61,9 @@
     "unread": "읽지 않음",
     "unsupported": "미지원"
   },
+  "item_card": {
+    "ended_label": "완"
+  },
   "book_import": {
     "button_browse": "찾아보기",
     "button_import": "가져오기",

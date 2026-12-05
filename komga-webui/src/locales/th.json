@@ -61,6 +61,9 @@
     "unread": "ยังไม่อ่าน",
     "unsupported": "ไม่รองรับ"
   },
+  "item_card": {
+    "ended_label": "จ."
+  },
   "book_import": {
     "button_browse": "เลือกไฟล์",
     "button_import": "นำเข้า",

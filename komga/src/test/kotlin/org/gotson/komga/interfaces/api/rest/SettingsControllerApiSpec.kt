@@ -86,6 +86,26 @@ class SettingsControllerApiSpec(
 
   @Test
   @WithMockCustomUser(roles = ["ADMIN"])
+  fun `given admin user when patching kobo proxy then the flag stays untouched`() {
+    komgaSettingsProvider.koboProxy = true
+
+    //language=JSON
+    val jsonString =
+      """{"koboProxy": false}""".trimIndent()
+
+    mockMvc
+      .patch("/api/v1/settings") {
+        contentType = MediaType.APPLICATION_JSON
+        content = jsonString
+      }.andExpect {
+        status { isNoContent() }
+      }
+
+    assertThat(komgaSettingsProvider.koboProxy).isTrue
+  }
+
+  @Test
+  @WithMockCustomUser(roles = ["ADMIN"])
   fun `given admin user when updating settings then settings are updated`() {
     komgaSettingsProvider.deleteEmptyCollections = true
     komgaSettingsProvider.deleteEmptyReadLists = true

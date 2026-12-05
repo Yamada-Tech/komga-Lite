@@ -9,6 +9,9 @@
     "email": "ኢሜል",
     "error": "ጌጋ"
   },
+  "item_card": {
+    "ended_label": "ፍጹም"
+  },
   "common": {
     "locale_name": "ኢንግሊሽ"
   }
