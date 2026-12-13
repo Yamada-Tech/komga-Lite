@@ -1,6 +1,6 @@
-# Komga Lite 1.30.2
+# Komga Lite 1.30.3
 
-Lightweight fork of [Komga](https://github.com/gotson/komga) (baseline: upstream **1.30.2**), bundled with the embedded WebUI.
+Lightweight fork of [Komga](https://github.com/gotson/komga) (baseline: upstream **1.30.3**), bundled with the embedded WebUI.
 
 ## About this fork
 
@@ -11,12 +11,21 @@ Lightweight fork of [Komga](https://github.com/gotson/komga) (baseline: upstream
   - Public collections (`COLLECTION.PUBLIC`) and OPDS filtering.
   - `GET /api/v2/users/recent-reads` (admin) + user `lastLoginDate`.
   - `POST /api/v1/server/optimize-and-restart` (SQLite maintenance + self-restart; not for Docker).
-  - Read-only **WebDAV** endpoint at `/webdav/*` (PROPFIND / GET / HEAD, Range + ETag support), disabled by default — enable it in **Server Settings** (`webdavEnabled`).
+  - Read-only **WebDAV** endpoint at `/webdav/*` (PROPFIND / GET / HEAD, Range + ETag support), enabled by default — toggle it in **Server Settings** (`webdavEnabled`).
   - "Completed" (ENDED) corner badge on series thumbnails.
   - Mihon / tachiyomi extension compatibility stubs (`publisher`, `language`, etc. returned as empty defaults; `/api/v1/publishers` returns `[]`).
 - **User-level content restrictions removed**: `USER.AGE_RESTRICTION` / `USER_SHARING` columns and tables are dropped on first start. Every user can access every library.
 - **No external telemetry**: GitHub release/announcement fetching removed; actuator exposure reduced.
 - **External outbound calls**: none by default.
+
+## Upgrading from Komga Lite 1.30.2 — read this first
+
+> **Back up your config directory before replacing the database.** The fork is wire-compatible with the previous Lite release, but this build stops using tables/rows that earlier builds wrote (e.g. the `NEXTUI_AS_DEFAULT` setting and other fork-cleaned entries), and first start runs the fork's cleanup migrations against your existing `database.sqlite`. Those rows are dropped, so a stock-Komga-style rollback afterwards needs the backup.
+
+1. **Back up first.** Stop Komga, then copy your entire config directory (including `database.sqlite`, `tasks.sqlite`, `sessions.sqlite` and their `-wal`/`-shm` files).
+2. Stop Komga, replace the jar, start it again on the same config directory.
+3. Verify in the log: `Started ApplicationKt`.
+4. If anything looks wrong, restore the backup from step 1 (and the previous jar) — that is the only rollback path.
 
 ## Migration from standard Komga — IMPORTANT
 
@@ -29,22 +38,21 @@ Lightweight fork of [Komga](https://github.com/gotson/komga) (baseline: upstream
 5. **Reversing is not possible**: once this fork has run against a database, standard Komga cannot use it afterwards. Keep the backup from step 1 intact if you may roll back.
 6. **Java requirement**: Java **25** or newer (classes are compiled for major 69). Java 21 will fail with `UnsupportedClassVersionError`.
 7. **Docker**: not supported by this fork's `optimize-and-restart`; Docker images of standard Komga are not interchangeable with this jar.
-8. **WebDAV is off by default.** After upgrading, enable it from Server Settings if you use it.
 
 ## Install
 
-1. Download `komga-1.30.2.jar` from this release.
+1. Download `komga-1.30.3.jar` from this release.
 2. Stop the running Komga.
 3. Replace the jar (or point your service at the new jar).
-4. Start with a **fresh config directory** as described above, e.g.:
+4. Start with the config directory described above, e.g.:
    ```
-   java -jar komga-1.30.2.jar --komga.config-dir=<new-config-dir> --komga.database-location=<path-to-library-dir>
+   java -jar komga-1.30.3.jar --komga.config-dir=<config-dir> --komga.database-location=<path-to-library-dir>
    ```
 5. Verify in the log: `Successfully applied ... migrations` and `Started ApplicationKt`.
 
 ## Build
 
-Built locally from source (no CI). WebUI is embedded. Source: this repository at tag [`1.30.2-lite`](https://github.com/Yamada-Tech/komga-Lite/tree/1.30.2-lite).
+Built locally from source (no CI). WebUI is embedded. Source: this repository at tag [`1.30.3-lite`](https://github.com/Yamada-Tech/komga-Lite/tree/1.30.3-lite).
 
 ## License
 

@@ -14,8 +14,8 @@ foreach ($line in $credOut -split "`n") {
 if (-not $token) { throw "password not found in credential output" }
 
 $repo = 'Yamada-Tech/komga-Lite'
-$tag = '1.30.2-lite'
-$jar = 'komga\build\libs\komga-1.30.2.jar'
+$tag = '1.30.3-lite'
+$jar = 'komga\build\libs\komga-1.30.3.jar'
 $notesFile = 'tools\release-notes.md'
 
 if (-not (Test-Path $jar)) { throw "jar not found: $jar" }
@@ -30,7 +30,7 @@ Write-Host "tag commit: $commitSha"
 $notes = [IO.File]::ReadAllText($notesFile)
 $releaseObj = [ordered]@{
     tag_name         = $tag
-    name             = 'Komga Lite 1.30.2'
+    name             = 'Komga Lite 1.30.3'
     body             = $notes
     target_commitish = $commitSha
     draft            = $false
@@ -80,7 +80,7 @@ $existing = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/
     'X-GitHub-Api-Version' = '2022-11-28'
 }
 foreach ($a in $existing) {
-    if ($a.name -eq 'komga-1.30.2.jar') {
+    if ($a.name -eq 'komga-1.30.3.jar') {
         Write-Host "deleting existing asset id=$($a.id)"
         Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/assets/$($a.id)" -Method Delete -Headers @{
             Authorization = "Bearer $token"
@@ -91,7 +91,7 @@ foreach ($a in $existing) {
 
 # jar をアップロード
 Write-Host 'uploading jar...'
-$upload = Invoke-RestMethod -Uri "$($uploadUrl)?name=komga-1.30.2.jar&label=komga-1.30.2.jar" -Method Post -Headers @{
+$upload = Invoke-RestMethod -Uri "$($uploadUrl)?name=komga-1.30.3.jar&label=komga-1.30.3.jar" -Method Post -Headers @{
     Authorization = "Bearer $token"
     Accept        = 'application/json'
     'X-GitHub-Api-Version' = '2022-11-28'
