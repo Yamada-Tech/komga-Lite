@@ -115,7 +115,7 @@ class WebDavServlet(
     val depth = parseDepth(request)
     // depth header parsing: "0" -> 0, "infinity" -> MAX_DEPTH, numeric -> min(it, MAX_DEPTH), missing/invalid -> 1
     val selfHref = selfHref(request, node)
-    val entries = mutableListOf(entryFor(selfHref, node))
+    val entries = mutableListOf(entryFor(selfHref, node, emptyMap()))
     if (node is WebDavDir && depth > 0) {
       val base = selfHref.trimEnd('/')
       // breadth-first traversal with a per-node path prefix: each pending entry carries
@@ -126,12 +126,15 @@ class WebDavServlet(
       node.children().forEach { pending.add(it to base) }
       repeat(depth) {
         val current = pending.toList()
+        // one bulk media-type lookup per level keeps the per-file database access bounded
+        // (previously one findByIdOrNull per file entry)
+        val mediaTypes = mediaTypesFor(current.map { it.first })
         current.forEach { pair ->
           val entry = pair.first
           val path = pair.second
           // directory entries keep the trailing slash form, files get a plain path
           val href = if (entry is WebDavDir) "$path/${entry.name.percentEncode()}/" else "$path/${entry.name.percentEncode()}"
-          entries.add(entryFor(href, entry))
+          entries.add(entryFor(href, entry, mediaTypes))
         }
         pending.clear()
         // only directories are expanded further; files are terminal nodes
@@ -149,6 +152,11 @@ class WebDavServlet(
     response.status = MULTI_STATUS
     response.contentType = "application/xml;charset=UTF-8"
     response.writer.write(multistatusXml(entries))
+  }
+
+  private fun mediaTypesFor(nodes: List<WebDavNode>): Map<String, String> {
+    val bookIds = nodes.filterIsInstance<WebDavFile>().map { it.book.id }
+    return if (bookIds.isEmpty()) emptyMap() else mediaRepository.getMediaTypesByBookIds(bookIds)
   }
 
   private fun handleGet(
@@ -329,10 +337,10 @@ class WebDavServlet(
       series
         .filter { !it.oneshot }
         .map { s -> WebDavDir(displayName(s, series)) { seriesChildren(s.id) } }
+    val oneshotIds = series.filter { it.oneshot }.map { it.id }
     val oneshotFiles =
-      series
-        .filter { it.oneshot }
-        .flatMap { bookRepository.findAllBySeriesId(it.id) }
+      bookRepository
+        .findByLibraryIdAndOneshotSeriesIds(libraryId, oneshotIds)
         .filter { it.deletedDate == null }
         .sortedBy { it.id }
         .map { book -> WebDavFile(book.path.name, book) }
@@ -372,9 +380,10 @@ class WebDavServlet(
     fileName: String,
   ): Book? {
     val library = findLibrary(user, librarySegment) ?: return null
-    return allowedSeries(user, library.id)
-      .filter { it.oneshot }
-      .flatMap { bookRepository.findAllBySeriesId(it.id) }
+    val oneshotIds = allowedSeries(user, library.id).filter { it.oneshot }.map { it.id }
+    // scoped lookup instead of fanning out over every oneshot series
+    return bookRepository
+      .findByLibraryIdAndOneshotSeriesIds(library.id, oneshotIds)
       .filter { it.deletedDate == null && it.path.name == fileName }
       .minByOrNull { it.id }
   }
@@ -393,7 +402,8 @@ class WebDavServlet(
     val book =
       byId
         ?: bookRepository
-          .findAllBySeriesId(series.id)
+          // scoped by series and file name instead of scanning the whole series
+          .findBySeriesIdAndName(series.id, fileName)
           .filter { it.deletedDate == null && it.path.name == fileName }
           .minByOrNull { it.id }
     return book?.let { WebDavFile(it.path.name, it) }
@@ -411,6 +421,7 @@ class WebDavServlet(
   private fun entryFor(
     href: String,
     node: WebDavNode,
+    mediaTypes: Map<String, String>,
   ): PropfindEntry =
     when (node) {
       is WebDavDir -> {
@@ -447,7 +458,7 @@ class WebDavServlet(
           directory = false,
           lastModified = httpDate(lastModified),
           created = iso8601(created),
-          contentType = getMediaTypeOrDefault(mediaRepository.findByIdOrNull(node.book.id)?.mediaType).toString(),
+          contentType = getMediaTypeOrDefault(mediaTypes[node.book.id]).toString(),
           contentLength = size,
           etag = "\"${node.book.id}-$size\"",
         )
@@ -481,15 +492,23 @@ class WebDavServlet(
     return if (node is WebDavDir && !uri.endsWith("/")) "$uri/" else uri
   }
 
+  // display name disambiguation: only needed when sibling names collide; '/' is replaced
+  // because it would otherwise create extra path segments in hrefs
+  private fun displayName(
+    name: String,
+    id: String,
+    siblings: List<String>,
+  ): String = if (siblings.count { it == name } > 1) "${name.replace('/', '-')} ($id)" else name
+
   private fun displayName(
     library: Library,
     siblings: List<Library>,
-  ): String = if (siblings.count { it.name == library.name } > 1) "${library.name.replace('/', '-')} (${library.id})" else library.name
+  ): String = displayName(library.name, library.id, siblings.map { it.name })
 
   private fun displayName(
     series: Series,
     siblings: List<Series>,
-  ): String = if (siblings.count { it.name == series.name } > 1) "${series.name.replace('/', '-')} (${series.id})" else series.name
+  ): String = displayName(series.name, series.id, siblings.map { it.name })
 
   private fun getCurrentUser(): KomgaUser? = (SecurityContextHolder.getContext().authentication?.principal as? KomgaPrincipal)?.user
 

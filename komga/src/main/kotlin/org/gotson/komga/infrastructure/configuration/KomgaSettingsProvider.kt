@@ -113,12 +113,8 @@ class KomgaSettingsProvider(
       eventPublisher.publishEvent(SettingChangedEvent.KepubifyPath)
     }
 
-  var nextUiAsDefault: Boolean =
-    serverSettingsDao.getSettingByKey(Settings.NEXTUI_AS_DEFAULT.name, Boolean::class.java) ?: false
-    set(value) {
-      serverSettingsDao.saveSetting(Settings.NEXTUI_AS_DEFAULT.name, value)
-      field = value
-    }
+  // fork divergence: next-ui removed; the NEXTUI_AS_DEFAULT row is kept in SERVER_SETTINGS
+  // for existing deployments but is no longer read or written.
 
   // fork addition: read-only WebDAV endpoint toggle, default enabled (existing deployments rely on it).
   // Checked per-request in WebDavServlet, so toggling takes effect without a restart.
@@ -156,7 +152,6 @@ private enum class Settings {
   KOBO_PROXY,
   KOBO_PORT,
   KEPUBIFY_PATH,
-  NEXTUI_AS_DEFAULT,
   LOGO_IMAGE,
   SITE_NAME,
   WEBDAV_ENABLED,

@@ -22,6 +22,18 @@ interface BookRepository {
 
   fun findAllBySeriesIds(seriesIds: Collection<String>): Collection<Book>
 
+  /**
+   * Books of the oneshot series of a library, used by the read-only WebDAV endpoints to avoid
+   * per-request fan-out over every oneshot series.
+   */
+  fun findByLibraryIdAndOneshotSeriesIds(libraryId: String, seriesIds: Collection<String>): Collection<Book>
+
+  /**
+   * Filename lookup scoped to a single series, used by the read-only WebDAV GET path to avoid
+   * scanning the whole series for one file name.
+   */
+  fun findBySeriesIdAndName(seriesId: String, fileName: String): Collection<Book>
+
   fun findAllNotDeletedByLibraryIdAndUrlNotIn(
     libraryId: String,
     urls: Collection<URL>,

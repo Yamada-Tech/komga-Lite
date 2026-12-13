@@ -198,7 +198,7 @@ class WebDavServletTest {
     val normalSeries = Series(name = "Series A", url = URL("file:/library/series-a"), fileLastModified = LocalDateTime.now(), id = "s1", libraryId = "lib1")
     val oneshotSeries = Series(name = "One-shot", url = URL("file:/library/oneshot"), fileLastModified = LocalDateTime.now(), id = "s2", libraryId = "lib1", oneshot = true)
     every { seriesRepository.findAllByLibraryId("lib1") } returns listOf(normalSeries, oneshotSeries)
-    every { bookRepository.findAllBySeriesId("s2") } returns listOf(book("b2", "s2"))
+    every { bookRepository.findByLibraryIdAndOneshotSeriesIds("lib1", listOf("s2")) } returns listOf(book("b2", "s2"))
 
     val response = MockHttpServletResponse()
     servlet.handle(request("PROPFIND", "/lib1"), response)
@@ -221,7 +221,7 @@ class WebDavServletTest {
       every { libraryRepository.findAll() } returns listOf(library)
       val oneshotSeries = Series(name = "One-shot", url = URL("file:/lib/oneshot"), fileLastModified = LocalDateTime.now(), id = "s2", libraryId = "lib1", oneshot = true)
       every { seriesRepository.findAllByLibraryId("lib1") } returns listOf(oneshotSeries)
-      every { bookRepository.findAllBySeriesId("s2") } returns listOf(book("b2", "s2", path.toUri().toURL()))
+      every { bookRepository.findByLibraryIdAndOneshotSeriesIds("lib1", listOf("s2")) } returns listOf(book("b2", "s2", path.toUri().toURL()))
 
       val response = MockHttpServletResponse()
       servlet.handle(request("GET", "/lib1/oneshot.cbz"), response)
@@ -241,7 +241,7 @@ class WebDavServletTest {
       val series = Series(name = "Series A", url = URL("file:/lib/series-a"), fileLastModified = LocalDateTime.now(), id = "s1", libraryId = "lib1")
       every { seriesRepository.findAllByLibraryId("lib1") } returns listOf(series)
       every { bookRepository.findAllBySeriesId("s1") } returns listOf(book("b1", "s1", path.toUri().toURL()))
-      every { mediaRepository.findByIdOrNull("b1") } returns Media(mediaType = "application/zip", bookId = "b1")
+      every { mediaRepository.getMediaTypesByBookIds(any()) } returns mapOf("b1" to "application/zip")
 
       val response = MockHttpServletResponse()
       servlet.handle(request("PROPFIND", "/lib1/Series A"), response)
@@ -425,7 +425,9 @@ class WebDavServletTest {
     every { libraryRepository.findAll() } returns listOf(library)
     val series = Series(name = "Series A", url = URL("file:/lib/series-a"), fileLastModified = LocalDateTime.now(), id = "s1", libraryId = "lib1")
     every { seriesRepository.findAllByLibraryId("lib1") } returns listOf(series)
-    every { bookRepository.findAllBySeriesId("s1") } returns listOf(book("b1", "s1", path.toUri().toURL()))
+    val books = listOf(book("b1", "s1", path.toUri().toURL()))
+    every { bookRepository.findAllBySeriesId("s1") } returns books
+    every { bookRepository.findBySeriesIdAndName("s1", path.fileName.toString()) } returns books
   }
 
   private fun book(
@@ -440,5 +442,9 @@ class WebDavServletTest {
       id = id,
       seriesId = seriesId,
       libraryId = "lib1",
-    )
+    ).also {
+      // Book.path is lazy; force it while the Jimfs filesystem is still mounted
+      // (entryFor/serveFile read it from the servlet after the stubs are set up)
+      it.path
+    }
 }

@@ -87,6 +87,32 @@ class BookDao(
         .map { it.toDomain() }
     }
 
+  override fun findByLibraryIdAndOneshotSeriesIds(
+    libraryId: String,
+    seriesIds: Collection<String>,
+  ): Collection<Book> {
+    val books =
+      if (seriesIds.isEmpty()) emptyList()
+      else
+        dslRO
+          .selectFrom(b)
+          .where(b.LIBRARY_ID.eq(libraryId).and(b.SERIES_ID.`in`(seriesIds)))
+          .fetchInto(b)
+          .map { it.toDomain() }
+    // the caller (WebDAV) matches by file name, which lives in URL; normalize for SQL parity
+    return books.map { it.copy(name = it.url.path.substringAfterLast('/')) }
+  }
+
+  override fun findBySeriesIdAndName(
+    seriesId: String,
+    fileName: String,
+  ): Collection<Book> =
+    dslRO
+      .selectFrom(b)
+      .where(b.SERIES_ID.eq(seriesId).and(b.URL.endsWith(fileName)))
+      .fetchInto(b)
+      .map { it.toDomain() }
+
   @Transactional
   override fun findAllNotDeletedByLibraryIdAndUrlNotIn(
     libraryId: String,

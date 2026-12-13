@@ -23,8 +23,10 @@ class RecentReadsDtoDao(
   private val u = Tables.USER
   private val m = Tables.MEDIA
 
-  override fun findRecentReads(limit: Int): List<RecentReadDto> =
-    dslRO
+  override fun findRecentReads(limit: Int): List<RecentReadDto> {
+    // single expression reused in select/where/orderBy so the sort key cannot drift apart
+    val readDate = DSL.coalesce(r.READ_DATE, r.LAST_MODIFIED_DATE)
+    return dslRO
       .select(
         r.USER_ID,
         u.EMAIL,
@@ -35,7 +37,7 @@ class RecentReadsDtoDao(
         r.PAGE,
         m.PAGE_COUNT,
         r.COMPLETED,
-        DSL.coalesce(r.READ_DATE, r.LAST_MODIFIED_DATE),
+        readDate,
       ).from(r)
       .innerJoin(b)
       .on(b.ID.eq(r.BOOK_ID))
@@ -49,8 +51,8 @@ class RecentReadsDtoDao(
       .on(sm.SERIES_ID.eq(s.ID))
       .leftJoin(m)
       .on(m.BOOK_ID.eq(b.ID))
-      .where(DSL.coalesce(r.READ_DATE, r.LAST_MODIFIED_DATE).isNotNull)
-      .orderBy(DSL.coalesce(r.READ_DATE, r.LAST_MODIFIED_DATE).desc())
+      .where(readDate.isNotNull)
+      .orderBy(readDate.desc())
       .limit(limit)
       .fetch {
         RecentReadDto(
@@ -66,4 +68,5 @@ class RecentReadsDtoDao(
           readDate = it.value10()!!,
         )
       }
+  }
 }

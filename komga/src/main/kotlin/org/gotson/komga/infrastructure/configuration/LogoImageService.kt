@@ -12,29 +12,20 @@ class LogoImageService(
   private val imageAnalyzer: ImageAnalyzer,
   private val komgaProperties: KomgaProperties,
 ) {
+  // resolved per call so that a change of komga.config-dir does not leave a stale path
+  // (also makes the service usable in tests without a real filesystem)
   private val logoDir: Path
-
-  init {
-    // Use config directory from KomgaProperties
-    val configDir = komgaProperties.configDir ?: "config"
-    logoDir = Paths.get(configDir, "logos")
-
-    // Create logos directory if it doesn't exist
-    if (!Files.exists(logoDir)) {
-      Files.createDirectories(logoDir)
-    }
-  }
+    get() = Paths.get(komgaProperties.configDir ?: "config", "logos")
 
   fun saveLogoImage(
     imageBytes: ByteArray,
     fileName: String,
   ): String {
     val logoPath = logoDir.resolve(fileName)
+    Files.createDirectories(logoDir)
     Files.write(logoPath, imageBytes)
     return fileName
   }
-
-  fun getLogoImagePath(fileName: String): Path = logoDir.resolve(fileName)
 
   fun deleteLogoImage(fileName: String) {
     val logoPath = logoDir.resolve(fileName)
@@ -52,13 +43,13 @@ class LogoImageService(
     }
   }
 
-  fun validateLogoImage(imageBytes: ByteArray): Boolean =
-    try {
-      val dimension = imageAnalyzer.getDimension(imageBytes.inputStream()) ?: Dimension(0, 0)
+  fun validateLogoImage(imageBytes: ByteArray): Boolean {
+    val dimension = imageAnalyzer.getDimension(imageBytes.inputStream()) ?: return false
+    return dimension.width == LOGO_SIZE && dimension.height == LOGO_SIZE
+  }
 
-      // Validate image dimensions (512x512px)
-      dimension.width == 512 && dimension.height == 512
-    } catch (_: Exception) {
-      false
-    }
+  companion object {
+    // logo images are fixed at 512x512 px (see SettingsController.uploadLogo)
+    private const val LOGO_SIZE = 512
+  }
 }

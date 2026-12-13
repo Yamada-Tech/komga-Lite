@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
+// fork addition: admin-only maintenance endpoints. The restart path relies on the fork
+// launcher (RESTART_PARENT_PID_ENV) so that the child process replaces this JVM.
 @RestController
 @RequestMapping(value = ["api/v1/server"], produces = [MediaType.APPLICATION_JSON_VALUE])
 class ServerMaintenanceController(

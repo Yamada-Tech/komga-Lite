@@ -4,10 +4,8 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
-import org.gotson.komga.infrastructure.configuration.KomgaProperties
 import org.gotson.komga.infrastructure.configuration.KomgaSettingsProvider
 import org.gotson.komga.infrastructure.configuration.LogoImageService
-import org.gotson.komga.infrastructure.image.ImageAnalyzer
 import org.gotson.komga.infrastructure.kobo.KepubConverter
 import org.gotson.komga.infrastructure.openapi.OpenApiConfiguration
 import org.gotson.komga.infrastructure.security.KomgaPrincipal
@@ -50,9 +48,11 @@ class SettingsController(
   private val serverSettings: WebServerEffectiveSettings,
   private val kepubConverter: KepubConverter,
   private val multipartProperties: MultipartProperties,
-  private val imageAnalyzer: ImageAnalyzer,
-  private val komgaProperties: KomgaProperties,
 ) {
+  private companion object {
+    // single fixed logo file name, overwritten on every upload
+    const val LOGO_FILE_NAME = "logo.png"
+  }
   @GetMapping
   @Operation(summary = "Retrieve server settings")
   fun getServerSettings(
@@ -60,21 +60,20 @@ class SettingsController(
   ): SettingsDto {
     val settingsDto =
       SettingsDto(
-        komgaSettingsProvider.deleteEmptyCollections,
-        komgaSettingsProvider.deleteEmptyReadLists,
-        komgaSettingsProvider.rememberMeDuration.inWholeDays,
-        komgaSettingsProvider.thumbnailSize.toDto(),
-        komgaSettingsProvider.taskPoolSize,
-        SettingMultiSource(configServerPort, komgaSettingsProvider.serverPort, serverSettings.effectiveServerPort),
-        SettingMultiSource(configServerContextPath, komgaSettingsProvider.serverContextPath, serverSettings.effectiveServletContextPath),
-        komgaSettingsProvider.koboProxy,
-        komgaSettingsProvider.koboPort,
-        SettingMultiSource(kepubConverter.kepubifyConfigurationPath, komgaSettingsProvider.kepubifyPath, kepubConverter.kepubifyPath?.toString()),
-        multipartProperties.maxFileSize?.toBytes(),
-        komgaSettingsProvider.nextUiAsDefault,
-        komgaSettingsProvider.siteName,
-        komgaSettingsProvider.logoImage,
-        komgaSettingsProvider.webdavEnabled,
+        deleteEmptyCollections = komgaSettingsProvider.deleteEmptyCollections,
+        deleteEmptyReadLists = komgaSettingsProvider.deleteEmptyReadLists,
+        rememberMeDurationDays = komgaSettingsProvider.rememberMeDuration.inWholeDays,
+        thumbnailSize = komgaSettingsProvider.thumbnailSize.toDto(),
+        taskPoolSize = komgaSettingsProvider.taskPoolSize,
+        serverPort = SettingMultiSource(configServerPort, komgaSettingsProvider.serverPort, serverSettings.effectiveServerPort),
+        serverContextPath = SettingMultiSource(configServerContextPath, komgaSettingsProvider.serverContextPath, serverSettings.effectiveServletContextPath),
+        koboProxy = komgaSettingsProvider.koboProxy,
+        koboPort = komgaSettingsProvider.koboPort,
+        kepubifyPath = SettingMultiSource(kepubConverter.kepubifyConfigurationPath, komgaSettingsProvider.kepubifyPath, kepubConverter.kepubifyPath?.toString()),
+        maxUploadFileSizeBytes = multipartProperties.maxFileSize?.toBytes(),
+        siteName = komgaSettingsProvider.siteName,
+        logoImage = komgaSettingsProvider.logoImage,
+        webdavEnabled = komgaSettingsProvider.webdavEnabled,
       )
 
     return if (principal.user.isAdmin) settingsDto else settingsDto.public()
@@ -103,7 +102,6 @@ class SettingsController(
     // It stays at its default (disabled), and cannot be toggled via PATCH /api/v1/settings.
     if (newSettings.isSet("koboPort")) komgaSettingsProvider.koboPort = newSettings.koboPort
     if (newSettings.isSet("kepubifyPath")) komgaSettingsProvider.kepubifyPath = newSettings.kepubifyPath
-    newSettings.nextUiAsDefault?.let { komgaSettingsProvider.nextUiAsDefault = it }
     if (newSettings.isSet("siteName")) komgaSettingsProvider.siteName = newSettings.siteName?.ifBlank { null }
     // fork addition: WebDAV toggle, evaluated per-request so it takes effect without a restart.
     if (newSettings.isSet("webdavEnabled")) komgaSettingsProvider.webdavEnabled = newSettings.webdavEnabled == true
@@ -122,7 +120,6 @@ class SettingsController(
   @Operation(summary = "Upload logo image", description = "Upload a 512x512 PNG logo image")
   @PreAuthorize("hasRole('ADMIN')")
   fun uploadLogo(
-    @AuthenticationPrincipal principal: KomgaPrincipal,
     @RequestPart("file") file: MultipartFile,
   ) {
     // Validate file type
@@ -134,11 +131,10 @@ class SettingsController(
     if (!logoImageService.validateLogoImage(imageBytes)) throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Logo must be 512x512 pixels")
 
     // Save the logo image
-    val fileName = "logo.png"
-    logoImageService.saveLogoImage(imageBytes, fileName)
+    logoImageService.saveLogoImage(imageBytes, LOGO_FILE_NAME)
 
     // Update settings with logo filename
-    komgaSettingsProvider.logoImage = fileName
+    komgaSettingsProvider.logoImage = LOGO_FILE_NAME
   }
 
   @GetMapping("logo", produces = [MediaType.IMAGE_PNG_VALUE])

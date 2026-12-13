@@ -37,6 +37,7 @@ class SettingsUpdateDto {
       isSet[prop.name] = true
     }
 
+  // fork divergence: accepted for wire compatibility but never applied (kept at its default)
   var koboProxy: Boolean? = null
 
   @get:Positive
@@ -52,6 +53,7 @@ class SettingsUpdateDto {
       isSet[prop.name] = true
     }
 
+  // fork divergence: next-ui removed, so the flag is accepted for wire compatibility and ignored
   var nextUiAsDefault: Boolean? = null
 
   var siteName: String?

@@ -11,11 +11,12 @@ data class SettingsDto(
   val taskPoolSize: Int? = null,
   val serverPort: SettingMultiSource<Int>? = null,
   val serverContextPath: SettingMultiSource<String>? = null,
+  // fork divergence: kobo proxy is read-only in this fork (DB flag only, not updatable via API)
   val koboProxy: Boolean? = null,
   val koboPort: Int? = null,
   val kepubifyPath: SettingMultiSource<String>? = null,
   val maxUploadFileSizeBytes: Long? = null,
-  val nextUiAsDefault: Boolean? = null,
+  // fork divergence: next-ui was removed, so nextUiAsDefault is always false and no longer exposed
   val siteName: String? = null,
   val logoImage: String? = null,
   val webdavEnabled: Boolean? = null,
@@ -34,8 +35,5 @@ data class SettingMultiSource<T>(
   val effectiveValue: T?,
 )
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
-data class BrandingDto(
-  val siteName: String? = null,
-  val logoAvailable: Boolean = false,
-)
+// moved out of SettingsDto.kt so every DTO lives in its own file
+// (kept identical on the wire: GET /api/v1/settings/branding)

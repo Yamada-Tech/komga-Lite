@@ -8,6 +8,12 @@ interface MediaRepository {
 
   fun findByIdOrNull(bookId: String): Media?
 
+  /**
+   * Bulk lookup of media types, to avoid N single queries in listing endpoints (WebDAV PROPFIND).
+   * Books without a media row are simply absent from the result.
+   */
+  fun getMediaTypesByBookIds(bookIds: Collection<String>): Map<String, String>
+
   fun getPagesSizes(bookIds: Collection<String>): Collection<Pair<String, Int>>
 
   fun findExtensionByIdOrNull(bookId: String): MediaExtension?

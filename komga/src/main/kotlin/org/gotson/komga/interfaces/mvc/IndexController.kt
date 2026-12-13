@@ -24,19 +24,14 @@ class IndexController(
     model: Model,
   ): String {
     addBranding(model)
-
-    return if (komgaSettingsProvider.nextUiAsDefault) "index-next" else "index"
+    // fork divergence: next-ui was removed, so index-next.html is never shipped;
+    // the classic UI is always served (the /next routes would 500 on the missing template)
+    return "index"
   }
 
   @GetMapping(value = ["/classic", "/classic/**"])
   fun indexClassic(model: Model): String {
     addBranding(model)
     return "index"
-  }
-
-  @GetMapping(value = ["/next", "/next/**"])
-  fun indexNext(model: Model): String {
-    addBranding(model)
-    return "index-next"
   }
 }

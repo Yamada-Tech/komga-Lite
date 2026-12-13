@@ -59,6 +59,18 @@ class MediaDao(
 
   override fun findByIdOrNull(bookId: String): Media? = dslRO.find(bookId)
 
+  override fun getMediaTypesByBookIds(bookIds: Collection<String>): Map<String, String> =
+    if (bookIds.isEmpty()) {
+      emptyMap()
+    } else {
+      dslRO
+        .select(m.BOOK_ID, m.MEDIA_TYPE)
+        .from(m)
+        .where(m.BOOK_ID.`in`(bookIds))
+        .fetch()
+        .associate { it[m.BOOK_ID] to it[m.MEDIA_TYPE] }
+    }
+
   override fun findExtensionByIdOrNull(bookId: String): MediaExtension? =
     dslRO
       .select(m.EXTENSION_CLASS, m.EXTENSION_VALUE_BLOB)
