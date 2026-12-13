@@ -5,15 +5,16 @@
 
 | | |
 |---|---|
-| Upstream baseline | **1.30.2** (merged 2026-11-25, regularly synced with upstream `master`/tags) |
+| Upstream baseline | **1.30.3** (merged 2026-12-13, regularly synced with upstream `master`/tags) |
 | Fork origin | `Yamada-Tech/komga` (default branch: `master`) |
 | License | MIT, same as upstream (Copyright (c) 2019 Gauthier Roebroeck), see [LICENSE](./LICENSE) |
+| Releases | GitHub Releases from this fork: [1.30.3-lite](https://github.com/Yamada-Tech/komga-Lite/releases/tag/1.30.3-lite) and older tags (`*-lite`) |
 
 This fork exists for **self-hosted, single-admin usage**: it strips cloud/telemetry-ish and rarely-used upstream features to keep the server lean, and adds personal convenience features (branding, public collections, read-only WebDAV, server maintenance API).
 
-- **No GitHub Actions / CI** — the upstream workflows were removed. All artifacts are built locally (see [Build](#build)).
-- **No Docker Hub / releases** published from this fork — build your own jar.
-- Upstream feature list and credits: see [About the upstream project](#about-the-upstream-project).
+- **No GitHub Actions / CI** — the upstream workflows were removed (one browserlist automation file is re-added by upstream merges and then deleted). All artifacts are built locally (see [Build](#build)).
+- **Releases are published from this fork** via [`tools/publish-release.ps1`](./tools/publish-release.ps1): tag `<version>-lite` + `komga-<version>.jar` asset. Docker images are not published.
+- Full upstream feature list, install docs and credits: upstream README is kept as [README_org.md](./README_org.md); summary below in [About the upstream project](#about-the-upstream-project).
 
 ---
 
@@ -43,7 +44,7 @@ Everything upstream offers still works, except where explicitly listed in [Remov
 | **Public collections** | `Collection.public` flag (default: public). `CollectionDto.public` in API, `show_public_collections` query for unauthenticated browsing, OPDS feeds expose public collections. |
 | **Recent reads for admins** | `GET /api/v2/users/recent-reads` (ADMIN only, default 100 items) and `USER.LAST_LOGIN_DATE` (maintained by a login listener) — replaces the removed authentication-activity table. |
 | **Optimize & restart** | `POST /api/v1/server/optimize-and-restart`: runs SQLite maintenance (VACUUM/ANALYZE via `DatabaseMaintenanceService`) then restarts the server in-process. Intended for the standalone jar; not for Docker. Button in the WebUI server-management screen. |
-| **Read-only WebDAV** | Mounted at `/webdav/*` on the main port. Virtual tree `/webdav/<Library>/<Series>/<File>`. Supports `OPTIONS` (`DAV: 1`), `PROPFIND` (Depth 0/1, 207 Multistatus), `GET`/`HEAD` with `Range`/`ETag`/`Accept-Ranges`; all write methods return `405`. Auth: session, Basic (email/password) or `X-API-Key` header. Access control follows library access, series restrictions, and the `FILE_DOWNLOAD` role. Designed for WebDAV readers such as ComicShare (iOS). |
+| **Read-only WebDAV** | Mounted at `/webdav/*` on the main port. Virtual tree `/webdav/<Library>/<Series>/<File>`. Supports `OPTIONS` (`DAV: 1`), `PROPFIND` (Depth 0/1/infinity/numeric, 207 Multistatus, per-level bulk metadata lookups), `GET`/`HEAD` with `Range`/`ETag`/`Accept-Ranges` (304 on `If-None-Match`); all write methods return `405`. Auth: session, Basic (email/password) or `X-API-Key` header. Access control follows library access, series restrictions, and the `FILE_DOWNLOAD` role. **Enabled by default**; toggle `webdavEnabled` in Server Settings (checked per request, no restart needed). Designed for WebDAV readers such as ComicShare (iOS). |
 | **Locale-aware series grouping** | The *Series grouping* UI setting (server → user interface) shows the standard A–Z plus a locale-specific grouping when one is defined for the current UI language: gojūon あ〜ん for Japanese, А〜Я (Cyrillic) for Russian/Bulgarian, and a Ukrainian variant. |
 | **Simplified series metadata UI** | Series edit dialog keeps general + genres/tags only; sort title is a picker (A–Z / あ〜ん). Leading `[Author]` prefixes are stripped from titles on save. |
 | **Ended-series badge (home screen)** | On the home/recommended screens, thumbnails of books and series from an `ENDED` series get a translucent green (`rgba(46,125,50,.8)`) top-left corner triangle labelled 完結 (label follows the UI language via `enums.series_status.ENDED`). Deliberately **not** shown on browse/search screens. Backed by a new additive `seriesStatus` field in every `BookDto` response (`BookDtoDao` selects `SERIES_METADATA.STATUS`). |
@@ -52,12 +53,12 @@ Everything upstream offers still works, except where explicitly listed in [Remov
 
 These upstream features were deliberately removed (backend **and** WebUI, with DB columns/tables dropped by the fork migration [`V99991110000000__fork_db_cleanup.kt`](komga/src/flyway/kotlin/db/migration/sqlite/V99991110000000__fork_db_cleanup.kt)):
 
-- **`next-ui`** — the new-UI frontend directory is deleted entirely; any `/next*` links and the "try the new UI" prompts are gone.
+- **`next-ui`** — the new-UI frontend directory is deleted entirely (every upstream merge re-deletes it); any `/next*` links and the "try the new UI" prompts are gone. [`IndexController`](komga/src/main/kotlin/org/gotson/komga/interfaces/mvc/IndexController.kt) always serves the classic UI at `/` and `/classic`; `nextUiAsDefault` is accepted in the settings wire format but ignored.
 - **Page hashes / read history / transient books / book import** — duplicate *page* detection & removal, the historical-event book history, and importing books from outside libraries were dropped. (Duplicate **file** detection is untouched.)
 - **Authentication activity** — replaced by `lastLoginDate` + the recent-reads endpoint above.
 - **Age ratings & shared labels content restrictions** — series metadata fields `language`, `publisher`, `ageRating`, `totalBookCount`, `links`, `alternateTitles`, `sharingLabels` and their tables were dropped. **Consequence: per-user age/label content restrictions are no longer effective** (the check is a permissive stub); users see every library they can access. The corresponding user-side settings/API fields remain for compatibility but do nothing.
-- **GitHub Actions workflows, CI, and upstream-only docs** — `build.yml`/`release.yml`/composite actions, `CONTRIBUTING.md`, `SECURITY.md`, `PRIVACY.md`, `DOCKERHUB.md`, `DEVELOPING.md` (merged into this file's build section), PR template.
-- **komga-tray localized messages** — only the English `messages.properties` is kept.
+- **GitHub Actions workflows, CI, and upstream-only docs** — `build.yml`/`release.yml`/composite actions, `CONTRIBUTING.md`, `PRIVACY.md`, `DOCKERHUB.md`, `DEVELOPING.md` (merged into this file's build section), PR template. `SECURITY.md` is kept (upstream security policy).
+- **komga-tray localized messages** — English `messages.properties` plus `messages_sk.properties` / `messages_sv.properties` re-added by upstream merges are deleted again on merge.
 - **ARM32 (`linux/arm/v7`) Docker image** — dropped upstream-side with Java 25; only `linux/amd64` and `linux/arm64/v8` remain.
 
 ### Client compatibility
@@ -67,10 +68,11 @@ These upstream features were deliberately removed (backend **and** WebUI, with D
 
 ### Security-related divergences
 
-- Actuator web exposure reduced to `health,info,metrics,shutdown,logfile` (upstream exposes `*`). Consider blocking `/actuator` at a reverse proxy anyway.
+- Actuator web exposure reduced to `health,info,metrics,shutdown,logfile` (upstream exposes `*`); all actuator endpoints except `health` require ADMIN. Consider blocking `/actuator` at a reverse proxy anyway.
+- Error responses include the message (`server.error.include-message: always`, the WebUI toasts render `data.message`) but not exception class names (`include-exception: false`, `include-stacktrace: never`).
 - CSP headers (`default-src 'none'; ... sandbox`) on API page-image responses come from upstream 1.30.1.
 - Upstream's `api.github.com` release feed and `komga.org` announcements endpoints are still present (cached, admin-only UI screens); this fork publishes nothing there, so they are useless but harmless. See note in [.ai_note.md](./.ai_note.md).
-- No TLS termination, no login lockout upstream or in the fork: if you expose the server, use a reverse proxy with TLS + HSTS + rate limiting.
+- CORS is off by default (`komga.cors.allowed-origins` empty unless the `dev` profile sets it). No TLS termination, no login lockout upstream or in the fork: if you expose the server, use a reverse proxy with TLS + HSTS + rate limiting.
 
 ---
 
@@ -80,7 +82,7 @@ These upstream features were deliberately removed (backend **and** WebUI, with D
 
 - **Java JDK 25+** (required; the fork builds and runs on Java 25 — classes are major version 69, a Java 21 runtime will *not* work). Set `JAVA_HOME` to a JDK 25, e.g. Adoptium Temurin 25.
 - **Node.js 22+** for the WebUI (`.nvmrc` says 22; a newer LTS such as 24.x works fine).
-- After an upstream merge that touches `komga-webui/package-lock.json` (e.g. dependency bumps in 1.30.2), run `npm install` before `npm run build`.
+- After an upstream merge that touches `komga-webui/package-lock.json` (e.g. dependency bumps in 1.30.3), run `npm install --package-lock-only` first (syncs the lockfile so `npm ci` passes), then `npm ci && npm run build`.
 
 ### 1. Build the WebUI
 
@@ -95,7 +97,7 @@ npm run build        # add NODE_OPTIONS=--max-old-space-size=4096 on Windows if 
 From the repository root — **do not forget the webui copy tasks**, or you will produce a jar with a stale/empty WebUI:
 
 ```sh
-# Windows (cmd.exe), version 1.30.2
+# Windows (cmd.exe), version 1.30.3
 set "JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot"
 gradlew.bat :komga:webuiCopyDist :komga:webuiCopyIndex :komga:bootJar -x test
 ```
@@ -155,7 +157,7 @@ Commit messages follow the [Conventional Commits](https://www.conventionalcommit
 
 ### Upstream merges
 
-This fork is kept in sync with upstream tags. Rules when merging (details in [.ai_note.md](./.ai_note.md)): deleted files (`next-ui/**`, workflows, upstream-only docs, `messages_*.properties`) must be `git rm`-ed again each time; `komga/docs/openapi.json` is resolved `--ours`; fork features (branding, public collections, recent-reads, WebDAV, `V99991110000000`) are grep-checked after every merge.
+This fork is kept in sync with upstream tags (currently 1.30.3). Rules when merging (details in [.ai_note.md](./.ai_note.md)): deleted files (`next-ui/**`, workflows, upstream-only docs, `messages_sk/sv.properties`) must be `git rm`-ed again each time; `komga/docs/openapi.json` takes the upstream version bump and is regenerated with `:komga:generateOpenApiDocs` when the API changes; fork features (branding, public collections, recent-reads, WebDAV, `V99991110000000`) are grep-checked after every merge; after merges, re-sync the WebUI lockfile (`npm install --package-lock-only`) before `npm ci`.
 
 ---
 
