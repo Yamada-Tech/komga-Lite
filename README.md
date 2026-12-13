@@ -8,12 +8,12 @@
 | Upstream baseline | **1.30.3** (merged 2026-12-13, regularly synced with upstream `master`/tags) |
 | Fork origin | `Yamada-Tech/komga` (default branch: `master`) |
 | License | MIT, same as upstream (Copyright (c) 2019 Gauthier Roebroeck), see [LICENSE](./LICENSE) |
-| Releases | GitHub Releases from this fork: [1.30.3-lite](https://github.com/Yamada-Tech/komga-Lite/releases/tag/1.30.3-lite) and older tags (`*-lite`) |
+| Releases | GitHub Releases published from this fork, e.g. [1.30.3-lite](https://github.com/Yamada-Tech/komga-Lite/releases/tag/1.30.3-lite) |
 
 This fork exists for **self-hosted, single-admin usage**: it strips cloud/telemetry-ish and rarely-used upstream features to keep the server lean, and adds personal convenience features (branding, public collections, read-only WebDAV, server maintenance API).
 
 - **No GitHub Actions / CI** — the upstream workflows were removed (one browserlist automation file is re-added by upstream merges and then deleted). All artifacts are built locally (see [Build](#build)).
-- **Releases are published from this fork** via [`tools/publish-release.ps1`](./tools/publish-release.ps1): tag `<version>-lite` + `komga-<version>.jar` asset. Docker images are not published.
+- **GitHub Releases are published from this fork** — see the Releases link above. They are produced manually with [`tools/publish-release.ps1`](./tools/publish-release.ps1) (no CI); each release attaches the WebUI-embedded `komga-<version>.jar`. Docker images are not published.
 - Full upstream feature list, install docs and credits: upstream README is kept as [README_org.md](./README_org.md); summary below in [About the upstream project](#about-the-upstream-project).
 
 ---
