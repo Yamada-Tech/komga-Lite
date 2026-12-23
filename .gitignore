@@ -47,6 +47,10 @@ nbdist/
 
 ### Komga
 /komga/src/main/resources/public/
+/komga-go/public/
+/komga-go/komga-go.exe
+/komga-go/_build/
+/komga-go/release/
 /config-dir/
 application-oauth2.yml
 /benchmark

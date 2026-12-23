@@ -76,6 +76,49 @@ These upstream features were deliberately removed (backend **and** WebUI, with D
 
 ---
 
+## Go version (`komga-go`)
+
+A lightweight, portable server written in Go — same idea as the Java server (SQLite + REST API + static WebUI serving) but with a fraction of the footprint: **a single `komga-go.exe` and its `public/` folder, no JRE required.**
+
+| | |
+|---|---|
+| Source | [`komga-go/`](./komga-go) (see [komga-go/README.md](./komga-go/README.md)) |
+| Binary | `komga-go.exe` (built with `-ldflags "-s -w"`, debug info stripped) |
+| WebUI | served from `public/` (production build of `komga-webui`), SPA history fallback included |
+| Database | `komga.db` (SQLite) created automatically next to the executable |
+| Release asset | `Komga-Go_<version>-windows-amd64.zip` on the GitHub Releases of this fork |
+
+### Usage (portable server)
+
+1. Download `Komga-Go_<version>-windows-amd64.zip` from the [Releases](https://github.com/Yamada-Tech/komga-Lite/releases) page and unpack it anywhere writable (the DB file is created in the working directory).
+2. Start the server:
+
+   ```bat
+   komga-go.exe
+   ```
+
+   Default: listens on `:8080`, serves the static files from `public/`.
+3. Open <http://localhost:8080/> in a browser.
+
+Options (same flags in [`komga-go/main.go`](./komga-go/main.go)):
+
+| Flag | Default | Description |
+|---|---|---|
+| `-static-dir` | `public` | Directory with the static WebUI files to serve |
+| `-proxy` | *(none)* | Reverse-proxy every non-`/api` request to another Komga backend, e.g. `http://localhost:25600` (the Java server must be running) |
+| `-cors-origins` | `*` | Comma-separated list of allowed CORS origins |
+| `-addr` | `:8080` | Listen address |
+
+Build it yourself from source (Go 1.25+):
+
+```bat
+cd komga-go
+go build -ldflags "-s -w"
+run.bat          rem copies komga-webui/dist to public/ and starts the server
+```
+
+---
+
 ## Build
 
 ### Requirements

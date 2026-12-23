@@ -39,7 +39,7 @@ Lightweight fork of [Komga](https://github.com/gotson/komga) (baseline: upstream
 6. **Java requirement**: Java **25** or newer (classes are compiled for major 69). Java 21 will fail with `UnsupportedClassVersionError`.
 7. **Docker**: not supported by this fork's `optimize-and-restart`; Docker images of standard Komga are not interchangeable with this jar.
 
-## Install
+## Install — Java server (`komga-1.30.3.jar`)
 
 1. Download `komga-1.30.3.jar` from this release.
 2. Stop the running Komga.
@@ -49,6 +49,42 @@ Lightweight fork of [Komga](https://github.com/gotson/komga) (baseline: upstream
    java -jar komga-1.30.3.jar --komga.config-dir=<config-dir> --komga.database-location=<path-to-library-dir>
    ```
 5. Verify in the log: `Successfully applied ... migrations` and `Started ApplicationKt`.
+
+## Native variant (`komga-1.30.3_Native.jar`)
+
+`komga-1.30.3_Native.jar` is the GraalVM Native Image executable for **Windows**, built with the `org.graalvm.buildtools.native` plugin (`:komga:nativeCompile`) under Oracle GraalVM JDK 25 (25.6.5.1). The generated executable is `komga.exe` (263,880,704 bytes), renamed to `komga-1.30.3_Native.jar` for this release asset.
+
+It is **not** a Java jar: run it directly on Windows, **not** with `java -jar`. No JRE is required. The GraalVM native compile also writes companion DLLs in `komga/build/native/nativeCompile/`; keep them alongside the executable.
+
+1. Download `komga-1.30.3_Native.jar` from this release.
+2. Start it with the config directory described above, e.g.:
+   ```
+   komga-1.30.3_Native.jar --komga.config-dir=<config-dir> --komga.database-location=<path-to-library-dir>
+   ```
+3. Verify in the log: `Successfully applied ... migrations` and `Started ApplicationKt`.
+
+## Go version — portable server (`Komga-Go_1.30.3-windows-amd64.zip`)
+
+A second, **portable** server is attached to this release: `Komga-Go_1.30.3-windows-amd64.zip`. Same idea as the Java server (SQLite + REST API + static WebUI serving), written in Go, with **no JRE required** — one `komga-go.exe` plus its `public/` folder.
+
+1. Download `Komga-Go_1.30.3-windows-amd64.zip` from this release and unpack it into any writable folder (`komga.db` is created in the working directory on first start).
+2. Start it:
+   ```
+   komga-go.exe
+   ```
+   Defaults: listens on `:8080`, serves the static WebUI from `public/` (SPA history fallback included).
+3. Open <http://localhost:8080/> in a browser.
+
+Useful flags (see [`komga-go/main.go`](https://github.com/Yamada-Tech/komga-Lite/blob/1.30.3-lite/komga-go/main.go) and [`komga-go/README.md`](https://github.com/Yamada-Tech/komga-Lite/blob/1.30.3-lite/komga-go/README.md)):
+
+| Flag | Default | Description |
+|---|---|---|
+| `-static-dir` | `public` | Directory with the static WebUI files |
+| `-proxy` | *(none)* | Reverse-proxy non-`/api` requests to another Komga backend, e.g. `http://localhost:25600` |
+| `-cors-origins` | `*` | Comma-separated list of allowed CORS origins |
+| `-addr` | `:8080` | Listen address |
+
+> The Go server uses its own `komga.db`; it is **not** a drop-in replacement for the Java server's config dir (no Flyway migration of an existing database).
 
 ## Build
 
