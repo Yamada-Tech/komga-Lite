@@ -14,6 +14,7 @@ plugins {
   kotlin("plugin.spring")
   kotlin("kapt")
   id("org.springframework.boot") version libs.versions.springboot.get()
+  alias(libs.plugins.graalvmNative)
   alias(libs.plugins.gradleGitProperties)
   id("nu.studer.jooq") version "10.2.1"
   id("org.flywaydb.flyway") version "13.1.0"
@@ -270,6 +271,19 @@ tasks {
         .asFile.absolutePath,
     )
   }
+}
+
+graalvmNative {
+  // Native test binaries are out of scope for the standard JVM build.
+  testSupport.set(false)
+}
+
+// Applying the GraalVM plugin auto-applies Spring Boot's AOT plugin, which adds
+// processTestAot to the test task. Test AOT fails on springmockk's
+// MockkDefinition (not code-generatable), so keep tests on plain JVM execution
+// exactly as before the GraalVM plugin was added. Main processAot stays on.
+tasks.named("processTestAot") {
+  enabled = false
 }
 
 springBoot {
