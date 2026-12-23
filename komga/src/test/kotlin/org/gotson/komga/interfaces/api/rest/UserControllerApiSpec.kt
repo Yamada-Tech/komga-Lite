@@ -328,7 +328,6 @@ class UserControllerApiSpec(
     }
 
     // fork note: label/age restriction update tests removed together with the content restriction feature.
-
   }
 
   @Nested
